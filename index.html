@@ -266,6 +266,9 @@
     .successCard .entry b{font-weight:800}
     .successCard .keyInfo{margin-top:10px;padding:9px 13px;background:#fff;border:1px dashed #9fd8c6;border-radius:12px;display:inline-block}
     .successCard .actions{margin-top:12px}
+    .codeBox{margin-top:10px;padding:11px 14px;background:#fff;border:1.5px solid var(--gold);border-radius:12px;color:var(--text)}
+    .codeBox .code{font-size:22px;letter-spacing:.18em;color:var(--primary-deep);font-family:ui-monospace,Menlo,Consolas,monospace}
+    .codeBox .small{margin-top:4px}
 
     /* ---------- modal ---------- */
     .modalOverlay{position:fixed;inset:0;background:rgba(17,26,51,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}
@@ -300,11 +303,12 @@
       <div>
         <div class="schoolTitle">ביה"ס לעבודה סוציאלית ולרווחה חברתית</div>
         <h1>שיבוץ חדר לשעת קבלה</h1>
-        <p class="sub">שיבוץ עצמי למורים מן החוץ — קבוע לסמסטר/שנה או חד-פעמי לתאריך מסוים</p>
+        <p class="sub">שיבוץ עצמי למורים מן החוץ — קבוע לסמסטר/שנה או חד-פעמי, כולל שינוי וביטול</p>
       </div>
     </div>
     <div class="topActions">
       <span id="syncChip" class="syncChip hidden"><span class="dot"></span><span id="syncChipText"></span></span>
+      <button class="ghost" type="button" onclick="startChange()">שינוי / ביטול שיבוץ</button>
       <button class="ghost" type="button" onclick="resetBot()">התחלה מחדש</button>
       <button class="gold" type="button" onclick="openAdmin()">מערכת ניהול</button>
     </div>
@@ -410,6 +414,13 @@
         </div>
         <p class="small">קובעים אילו חדרים רלוונטיים לשנת הלימודים, משנים פרטים ומוסיפים חדרים. השינויים נשמרים ב־Google Sheets.</p>
         <div id="adminRoomsBox" class="adminBox"></div>
+      </div>
+
+      <div class="adminSection">
+        <h3 class="sec">ניהול שיבוצים</h3>
+        <p class="small">מנהלים יכולים לשנות או למחוק כל שיבוץ, גם בלי הקוד האישי של המורה (למשל כשהקוד נשכח).</p>
+        <input id="adminBkSearch" placeholder="חיפוש לפי שם או חדר" oninput="renderAdminBookings()">
+        <div id="adminBookingsBox" class="adminBox" style="margin-top:10px"></div>
       </div>
 
       <div class="adminSection">
@@ -567,7 +578,7 @@ function periodClash(a, b){
 }
 
 let state = newState();
-function newState(){ return { form:{name:"", kind:"", semester:"", day:"", date:"", start:"", end:"", roomNeed:""}, options:[] }; }
+function newState(){ return { form:{name:"", kind:"", semester:"", day:"", date:"", start:"", end:"", roomNeed:""}, options:[], editing:null, verifiedCode:"", lastSearch:"" }; }
 
 /* ---------- safe storage ---------- */
 const store = (function(){
@@ -705,7 +716,7 @@ function refreshViews(){
   renderRooms();
   renderBookingsTable();
   renderBoard();
-  if(!document.getElementById("adminPanel").classList.contains("hidden")) renderAdminRooms();
+  if(!document.getElementById("adminPanel").classList.contains("hidden")){ renderAdminRooms(); renderAdminBookings(); }
 }
 
 /* ---------- remote sync ---------- */
@@ -772,38 +783,52 @@ function whenText(f){
   return `יום ${f.day} · ${f.semester === "שנתי" ? "שנתי" : "סמסטר " + f.semester}`;
 }
 
-function addSuccessMsg(record, chosen){
+function addSuccessMsg(record, chosen, code, edited){
   const once = isOnce(record);
   const el = document.createElement("div");
   el.className = "successCard";
+  let codeHtml = "";
+  if(code){
+    codeHtml = `<div class="codeBox">
+      <div>קוד אישי לשינוי או ביטול: <b class="code" dir="ltr">${esc(code)}</b> <button class="ghost sm" type="button" data-copy>העתקה</button></div>
+      <div class="small">${edited ? "הקוד לא השתנה." : "שמרו את הקוד — הוא נדרש כדי לשנות או לבטל את השיבוץ."}</div>
+    </div>`;
+  } else if(edited && verifierOf(record.id)){
+    codeHtml = `<div class="small" style="margin-top:8px">הקוד האישי של המורה לא השתנה.</div>`;
+  }
   el.innerHTML = `
-    <div class="title">✓ השיבוץ בוצע בהצלחה</div>
+    <div class="title">✓ ${edited ? "השיבוץ עודכן בהצלחה" : "השיבוץ בוצע בהצלחה"}</div>
     <div class="entry">שם: <b>${esc(record.teacherName)}</b></div>
     <div class="entry">סוג: <b>${once ? "שימוש חד-פעמי" : "שעת קבלה קבועה"}</b></div>
     <div class="entry">${once ? "תאריך" : "סמסטר"}: <b>${once ? esc(fmtDate(onceDate(record.semester))) + " (יום " + esc(record.day) + ")" : esc(record.semester) + ", כל יום " + esc(record.day)}</b></div>
     <div class="entry">שעות: <b>${esc(record.start)}–${esc(record.end)}</b></div>
     <div class="entry">חדר: <b>${esc(chosen.name)}</b></div>
     <div class="keyInfo">🔑 מידע כניסה: <b>${esc(chosen.password)}</b></div>
+    ${codeHtml}
     ${once ? `<div class="actions"><button class="ghost sm" type="button" data-ics>📅 הוספה ליומן</button></div>` : ""}
   `;
-  if(once){
-    el.querySelector("[data-ics]").addEventListener("click", () => downloadIcs(record, chosen));
-  }
+  if(once) el.querySelector("[data-ics]").addEventListener("click", () => downloadIcs(record, chosen, code));
+  const cp = el.querySelector("[data-copy]");
+  if(cp) cp.addEventListener("click", async () => {
+    try{ await navigator.clipboard.writeText(code); toast("הקוד הועתק", "ok"); }
+    catch(e){ toast("לא ניתן להעתיק — רשמו את הקוד: " + code, "err"); }
+  });
   document.getElementById("messages").appendChild(el);
   scrollMessages();
 }
-function downloadIcs(record, room){
+function downloadIcs(record, room, code){
   const d = onceDate(record.semester).replace(/-/g,"");
   const t = s => s.replace(":","") + "00";
-  const icsEsc = s => String(s).replace(/[\\;,]/g, m => "\\" + m);
+  const icsEsc = s => String(s).replace(/[\;,]/g, m => "\\" + m);
+  const desc = "מידע כניסה: " + (room.password || "") + (code ? " | קוד אישי לשינוי/ביטול: " + code : "");
   const ics = [
     "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//HUJI SW//Room Booking//HE","BEGIN:VEVENT",
-    "UID:" + record.id + "@room-booking",
+    "UID:" + record.id.replace(/~.*/,"") + "@room-booking",
     "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),
     "DTSTART:" + d + "T" + t(record.start),
     "DTEND:" + d + "T" + t(record.end),
     "SUMMARY:" + icsEsc("שעת קבלה — חדר " + room.name),
-    "DESCRIPTION:" + icsEsc("מידע כניסה: " + (room.password || "")),
+    "DESCRIPTION:" + icsEsc(desc),
     "LOCATION:" + icsEsc("חדר " + room.name),
     "END:VEVENT","END:VCALENDAR"
   ].join("\r\n");
@@ -811,6 +836,35 @@ function downloadIcs(record, room){
   a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"}));
   a.download = "room-" + (room.id || "booking") + "-" + d + ".ics";
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- personal codes ----------
+   Each new booking gets a random 6-character code shown once to the teacher.
+   Only a salted PBKDF2 fingerprint of the code is stored, appended to the booking id
+   ("<uuid>~<8 hex salt><16 hex hash>"), so it survives any sheet column layout
+   and carries over when the booking is changed or moved to another room. */
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function canUseCodes(){ return !!(window.crypto && crypto.subtle && crypto.getRandomValues); }
+function genCode(){ const a = new Uint32Array(6); crypto.getRandomValues(a); return Array.from(a, x => CODE_ALPHABET[x % CODE_ALPHABET.length]).join(""); }
+function normCode(c){ return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+function toHex(buf){ return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join(""); }
+function newSalt(){ const a = new Uint8Array(4); crypto.getRandomValues(a); return toHex(a.buffer); }
+async function codeHash(code, salt){
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(normCode(code)), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2", hash:"SHA-256", salt:enc.encode(salt), iterations:60000}, key, 64);
+  return toHex(bits);
+}
+async function makeVerifier(code){ const salt = newSalt(); return salt + await codeHash(code, salt); }
+function verifierOf(id){ const m = String(id || "").match(/~([0-9a-f]{24})$/); return m ? m[1] : ""; }
+function newId(verifier){
+  const u = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2,8);
+  return verifier ? u + "~" + verifier : u;
+}
+async function checkCode(b, code){
+  const v = verifierOf(b.id);
+  if(!v || !canUseCodes()) return false;
+  return (await codeHash(code, v.slice(0,8))) === v.slice(8);
 }
 
 /* ---------- flow ---------- */
@@ -835,7 +889,7 @@ function resetBot(){
 function askName(silent){
   setStep(0);
   setPanel(`<label for="name">שם מלא</label><input id="name" placeholder="לדוגמה: ד״ר ישראל ישראלי" value="${esc(state.form.name)}" onkeydown="if(event.key==='Enter')saveName()">
-  <div class="actions"><button class="primary" type="button" onclick="saveName()">המשך</button></div>`);
+  <div class="actions"><button class="primary" type="button" onclick="saveName()">המשך</button><span class="spacer"></span><button class="ghost sm" type="button" onclick="startChange()">כבר יש לי שיבוץ — שינוי / ביטול</button></div>`);
   const input = document.getElementById("name");
   if(input) input.focus();
 }
@@ -985,7 +1039,8 @@ function clashes(b, f){
   return b.day === f.day && periodClash(b.semester, f.semester) && overlap(b.start, b.end, f.start, f.end);
 }
 function roomCapacityUsed(roomId, f){
-  return bookings().filter(b => b.roomId === roomId && clashes(b, f)).length;
+  const skip = state.editing ? state.editing.id : null;   // when changing a booking, it doesn't block itself
+  return bookings().filter(b => b.roomId === roomId && b.id !== skip && clashes(b, f)).length;
 }
 function roomAllowed(room, need){
   if(need==="single") return room.type==="single";
@@ -1027,6 +1082,7 @@ async function findOptions(need, btn){
 function renderOptions(){
   const f = state.form;
   const summary = `<div class="summaryBar">
+    ${state.editing ? `<span class="pill" style="background:var(--gold-bg);color:var(--warn)">עדכון שיבוץ קיים</span>` : ""}
     <span class="pill ${f.kind==="once"?"once":"rec"}">${f.kind==="once"?"חד-פעמי":"קבוע"}</span>
     <span class="pill">${esc(whenText(f))}</span>
     <span class="pill">${esc(f.start)}–${esc(f.end)}</span>
@@ -1038,18 +1094,21 @@ function renderOptions(){
         <span class="pill"><i class="tdot ${x.room.type}"></i> ${x.room.type==="single"?"חדר יחיד":"כמה עמדות"}</span>
         <span class="pill free">${x.room.stations-x.used} מתוך ${x.room.stations} פנויות</span>
       </div>
-      <div class="actions"><button class="primary" type="button" onclick="book(${i}, this)">שיבוץ לחדר זה</button></div>
+      <div class="actions"><button class="primary" type="button" onclick="book(${i}, this)">${state.editing ? (state.editing.roomId === x.room.id ? "עדכון — נשאר בחדר זה" : "עדכון לחדר זה") : "שיבוץ לחדר זה"}</button></div>
     </div>`).join("");
   setPanel(summary + `<div class="opts">${html}</div><div class="actions">${backBtn("askRoomNeed")}</div>`);
 }
 
-/* ---------- booking ---------- */
+/* ---------- booking ----------
+   New booking: generates a personal code.
+   Changing a booking: the new version is saved first, and only then is the old one
+   deleted — if saving fails, the original booking stays as it was. */
 let bookingInProgress = false;
 async function book(i, btnEl){
   if(bookingInProgress) return;
   bookingInProgress = true;
   document.querySelectorAll("#panel button").forEach(b => b.disabled = true);
-  if(btnEl) btnEl.textContent = "משבץ...";
+  if(btnEl) btnEl.textContent = state.editing ? "מעדכן..." : "משבץ...";
   try{
     const chosen = state.options[i].room;
     if(apiUrl()) await loadRemoteData();
@@ -1062,9 +1121,14 @@ async function book(i, btnEl){
       return;
     }
     const f = state.form;
+    const editing = state.editing;
+    let code = "", verifier = "";
+    if(editing){ verifier = verifierOf(editing.id); code = state.verifiedCode || ""; }
+    else if(canUseCodes()){ code = genCode(); verifier = await makeVerifier(code); }
+    const nowIso = new Date().toISOString();
     const record = {
-      id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2,8),
-      createdAt: new Date().toISOString(),
+      id: newId(verifier),
+      createdAt: editing ? (editing.createdAt || nowIso) : nowIso,
       teacherName: f.name,
       semester: f.semester,
       day: f.day,
@@ -1076,30 +1140,52 @@ async function book(i, btnEl){
       date: f.kind === "once" ? f.date : "",
       syncStatus: apiUrl() ? "pending" : "local"
     };
-    const arr = bookings(); arr.push(record); saveLocalBookings(arr);
+    const arr = bookings(); arr.push(record);
+    saveLocalBookings(editing && !apiUrl() ? arr.filter(b => b.id !== editing.id) : arr);
     refreshViews();
 
     userSays(`חדר ${freshRoom.name}`);
-    addSuccessMsg(record, freshRoom);
-    setStep(5);
-    setPanel(`<div class="actions">
-      <button class="primary" type="button" onclick="resetBot()">שיבוץ נוסף</button>
-      <button class="secondary" type="button" onclick="startChange()">ביטול / שינוי שיבוץ קיים</button>
-    </div>`);
 
     if(apiUrl()){
-      syncMsg("השיבוץ נשמר כעת ב־Google Sheets...", "busy");
+      syncMsg(editing ? "מעדכן את השיבוץ ב־Google Sheets..." : "השיבוץ נשמר כעת ב־Google Sheets...", "busy");
       try{
         await saveBookingToRemote(record);
         markBookingStatus(record.id, "synced");
-        syncMsg("השיבוץ נשמר ב־Google Sheets.", "ok");
       }catch(e){
+        if(editing){
+          saveLocalBookings(bookings().filter(b => b.id !== record.id));
+          syncMsg("העדכון לא נשמר בגיליון: " + e.message, "err");
+          addMsg("העדכון לא נשמר, והשיבוץ המקורי נשאר בתוקף. נסו שוב בעוד רגע.");
+          refreshViews();
+          setPanel(`<div class="actions"><button class="primary" type="button" onclick="book(${i}, this)">ניסיון נוסף</button><button class="ghost" type="button" onclick="resetBot()">התחלה מחדש</button></div>`);
+          return;
+        }
         markBookingStatus(record.id, "error");
         syncMsg("השיבוץ מוצג אך טרם נשמר בגיליון: " + e.message, "err");
         addMsg("שימו לב: השמירה לגיליון נכשלה. אפשר ללחוץ 'נסה שוב' בלשונית 'שיבוצים קיימים'.");
       }
-      renderBookingsTable();
+      if(editing){
+        try{
+          await deleteBookingRemote(editing.id);
+          saveLocalBookings(bookings().filter(b => b.id !== editing.id));
+          syncMsg("השיבוץ עודכן ב־Google Sheets.", "ok");
+        }catch(e){
+          syncMsg("השיבוץ החדש נשמר, אך הישן לא נמחק: " + e.message, "err");
+          addMsg("השיבוץ החדש נשמר, אך לא ניתן היה למחוק את השיבוץ הקודם מהגיליון. נא לפנות למנהל/ת המערכת כדי למחוק אותו.");
+        }
+      } else if(!bookings().some(b => b.id === record.id && b.syncStatus === "error")){
+        syncMsg("השיבוץ נשמר ב־Google Sheets.", "ok");
+      }
     }
+
+    addSuccessMsg(record, freshRoom, code, !!editing);
+    state.editing = null; state.verifiedCode = "";
+    setStep(5);
+    setPanel(`<div class="actions">
+      <button class="primary" type="button" onclick="resetBot()">שיבוץ נוסף</button>
+      <button class="secondary" type="button" onclick="startChange()">שינוי / ביטול שיבוץ</button>
+    </div>`);
+    refreshViews();
   }finally{ bookingInProgress = false; }
 }
 function markBookingStatus(id, status){ saveLocalBookings(bookings().map(b => b.id === id ? {...b, syncStatus: status} : b)); }
@@ -1112,47 +1198,156 @@ async function retrySync(id){
   renderBookingsTable();
 }
 
-/* ---------- change / delete ---------- */
+/* ---------- change / cancel ---------- */
 function startChange(){
+  state.editing = null; state.verifiedCode = "";
   setStep(0);
-  addMsg("כדי לבטל או לשנות שיבוץ, הזינו שם מלא ואציג את השיבוצים הקיימים.");
-  setPanel(`<label for="findName">שם מלא לחיפוש</label><input id="findName" placeholder="שם מלא" value="${esc(state.form.name)}" onkeydown="if(event.key==='Enter')findExisting()">
+  addMsg("כדי לשנות או לבטל שיבוץ, הזינו את השם שבו נרשם השיבוץ.");
+  setPanel(`<label for="findName">שם לחיפוש</label><input id="findName" placeholder="שם מלא או חלק ממנו" value="${esc(state.lastSearch || state.form.name)}" onkeydown="if(event.key==='Enter')findExisting()">
   <div class="actions"><button class="primary" type="button" onclick="findExisting()">חיפוש שיבוצים</button><button class="ghost" type="button" onclick="resetBot()">שיבוץ חדש</button></div>`);
   document.getElementById("findName").focus();
 }
-async function findExisting(){
-  const name = document.getElementById("findName").value.trim();
+async function findExisting(nameArg){
+  const input = document.getElementById("findName");
+  const name = (nameArg || (input ? input.value : "")).trim();
   if(!name) return toast("נא להזין שם לחיפוש", "err");
+  state.lastSearch = name;
   if(apiUrl()) await loadRemoteData();
-  const arr = bookings().filter(b => b.teacherName.includes(name) && !isPastOnce(b));
-  if(!arr.length){ addMsg("לא נמצאו שיבוצים פעילים בשם זה."); return; }
+  const arr = bookings().filter(b => b.teacherName.includes(name) && !isPastOnce(b))
+    .sort((a,b) => sortKey(a).localeCompare(sortKey(b), "he"));
+  if(!arr.length){ addMsg(`לא נמצאו שיבוצים פעילים עבור "${name}".`); return; }
+  addMsg(`נמצאו ${arr.length} שיבוצים. בחרו מה לעשות:`);
   const html = arr.map(b=>`<div class="opt">
     <h4>חדר ${esc(b.roomName)}</h4>
     <div class="pills">
       <span class="pill ${isOnce(b)?"once":"rec"}">${esc(periodLabel(b))}</span>
       <span class="pill">יום ${esc(b.day)}, ${esc(b.start)}–${esc(b.end)}</span>
+      ${verifierOf(b.id) ? `<span class="pill">🔒 מוגן בקוד</span>` : ""}
     </div>
     <div class="small">${esc(b.teacherName)}</div>
-    <div class="actions"><button class="danger" type="button" onclick="deleteBooking('${esc(b.id)}')">ביטול שיבוץ זה</button></div>
+    <div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="primary sm" type="button" onclick="chooseExisting('${esc(b.id)}','edit')">שינוי</button>
+      <button class="danger sm" type="button" onclick="chooseExisting('${esc(b.id)}','cancel')">ביטול</button>
+    </div>
   </div>`).join("");
-  setPanel(`<div class="opts">${html}</div><div class="actions"><button class="primary" type="button" onclick="resetBot()">שיבוץ חדש</button></div>`);
+  setPanel(`<div class="opts">${html}</div><div class="actions"><button class="ghost" type="button" onclick="startChange()">חיפוש אחר</button><button class="secondary" type="button" onclick="resetBot()">שיבוץ חדש</button></div>`);
 }
-async function deleteBooking(id){
-  if(!confirm("לבטל את השיבוץ?")) return;
+function chooseExisting(id, action){
+  const b = bookings().find(x => x.id === id);
+  if(!b) return toast("השיבוץ לא נמצא — נסו לחפש שוב", "err");
+  if(ADMIN_PASS){ state.verifiedCode = ""; return proceedExisting(b, action); }
+  const hasCode = !!verifierOf(b.id);
+  addMsg(hasCode
+    ? "להמשך, הזינו את הקוד האישי שקיבלתם בסיום השיבוץ."
+    : "שיבוץ זה נוצר לפני שנוספו קודים אישיים. לאימות, הקלידו את השם המלא בדיוק כפי שנרשם בשיבוץ.");
+  const go = `verifyExisting('${esc(id)}','${action}')`;
+  setPanel(`<label for="verifyInput">${hasCode ? "קוד אישי" : "שם מלא כפי שנרשם"}</label>
+    <input id="verifyInput" autocomplete="off" ${hasCode ? 'dir="ltr" style="letter-spacing:.25em;text-transform:uppercase;font-weight:700" maxlength="12"' : ""} onkeydown="if(event.key==='Enter')${go}">
+    <p class="hint">${hasCode ? "שכחתם את הקוד? מנהל/ת המערכת יכול/ה לשנות או לבטל את השיבוץ עבורכם." : ""}</p>
+    <div class="actions"><button class="ghost" type="button" onclick="findExisting(state.lastSearch)">→ חזרה</button><button class="primary" type="button" id="verifyBtn" onclick="${go}">${action === "edit" ? "המשך לשינוי" : "המשך לביטול"}</button></div>`);
+  document.getElementById("verifyInput").focus();
+}
+let verifyFails = 0, verifyLockUntil = 0;
+async function verifyExisting(id, action){
+  const b = bookings().find(x => x.id === id);
+  if(!b) return toast("השיבוץ לא נמצא", "err");
+  if(Date.now() < verifyLockUntil) return toast("יותר מדי ניסיונות. נסו שוב בעוד חצי דקה.", "err");
+  const v = document.getElementById("verifyInput").value;
+  const btn = document.getElementById("verifyBtn");
+  const hasCode = !!verifierOf(b.id);
+  btn.disabled = true;
+  let ok = false;
+  try{
+    if(hasCode) ok = await checkCode(b, v);
+    else ok = v.trim().replace(/\s+/g," ") === b.teacherName.trim().replace(/\s+/g," ");
+  }finally{ btn.disabled = false; }
+  if(!ok){
+    verifyFails++;
+    if(verifyFails >= 5){ verifyLockUntil = Date.now() + 30000; verifyFails = 0; }
+    return toast(hasCode ? "הקוד שגוי" : "השם אינו תואם בדיוק לשם שבשיבוץ", "err");
+  }
+  verifyFails = 0;
+  state.verifiedCode = hasCode ? normCode(v) : "";
+  proceedExisting(b, action);
+}
+function proceedExisting(b, action){
+  if(action === "cancel") return cancelBooking(b.id);
+  state.editing = b;
+  state.form = {
+    name: b.teacherName,
+    kind: isOnce(b) ? "once" : "recurring",
+    semester: b.semester, day: b.day, date: onceDate(b.semester) || "",
+    start: b.start, end: b.end, roomNeed: "any"
+  };
+  setStep(1);
+  addMsg(`עורכים את השיבוץ: חדר ${b.roomName} · ${periodLabel(b)} · יום ${b.day}, ${b.start}–${b.end}.\nמה תרצו לשנות? השיבוץ הנוכחי יישאר בתוקף עד שהשינוי יישמר.`);
+  setPanel(`<div class="choices">
+    <button class="choice" type="button" onclick="userSays('שינוי מועד');askKind()"><span class="ic">🗓️</span><b>מועד</b><small>יום, תאריך, סמסטר או סוג השיבוץ</small></button>
+    <button class="choice" type="button" onclick="userSays('שינוי שעות');askHours()"><span class="ic">⏰</span><b>שעות</b><small>אותו מועד, שעות אחרות</small></button>
+    <button class="choice" type="button" onclick="userSays('החלפת חדר');askRoomNeed()"><span class="ic">🚪</span><b>חדר</b><small>אותו מועד ושעות, חדר אחר</small></button>
+  </div>
+  <div class="actions"><button class="ghost" type="button" onclick="resetBot()">ביטול העריכה</button></div>`);
+}
+async function cancelBooking(id){
+  const b = bookings().find(x => x.id === id);
+  if(!b) return;
+  if(!confirm(`לבטל את השיבוץ בחדר ${b.roomName} (${periodLabel(b)}, יום ${b.day} ${b.start}–${b.end})?`)) return;
   try{
     if(apiUrl()) await deleteBookingRemote(id);
-    saveLocalBookings(bookings().filter(b=>b.id!==id));
+    saveLocalBookings(bookings().filter(x => x.id !== id));
     syncMsg(apiUrl() ? "השיבוץ נמחק מ־Google Sheets." : "השיבוץ נמחק.", "ok");
     if(apiUrl()) await loadRemoteData();
   }catch(e){
     syncMsg("לא ניתן היה למחוק מהגיליון: " + e.message, "err");
-    toast("לא ניתן היה לבטל את השיבוץ. נסו שוב.", "err");
+    toast("לא ניתן היה לבטל את השיבוץ. נסו שוב או פנו למנהל/ת.", "err");
     return;
   }
+  state.editing = null; state.verifiedCode = "";
   refreshViews();
   toast("השיבוץ בוטל", "ok");
-  addMsg("השיבוץ בוטל. אפשר לבצע שיבוץ חדש.");
-  setPanel(`<div class="actions"><button class="primary" type="button" onclick="resetBot()">שיבוץ חדש</button><button class="secondary" type="button" onclick="startChange()">חיפוש נוסף</button></div>`);
+  userSays("ביטול השיבוץ");
+  addMsg("השיבוץ בוטל.");
+  setPanel(`<div class="actions"><button class="primary" type="button" onclick="resetBot()">שיבוץ חדש</button><button class="secondary" type="button" onclick="startChange()">שינוי / ביטול שיבוץ נוסף</button></div>`);
+}
+
+/* ---------- admin: bookings management ---------- */
+function renderAdminBookings(){
+  const box = document.getElementById("adminBookingsBox");
+  if(!box || document.getElementById("adminPanel").classList.contains("hidden")) return;
+  const q = (document.getElementById("adminBkSearch").value || "").trim();
+  const arr = bookings().filter(b => !q || b.teacherName.includes(q) || b.roomName.includes(q))
+    .sort((a,b) => sortKey(a).localeCompare(sortKey(b), "he"));
+  if(!arr.length){ box.innerHTML = `<div class="emptyState">אין שיבוצים</div>`; return; }
+  box.innerHTML = `<table><thead><tr><th>חדר</th><th>מורה</th><th>מועד</th><th>שעות</th><th></th></tr></thead><tbody>${arr.map(b => `
+    <tr class="${isPastOnce(b) ? "past" : ""}">
+      <td><b>${esc(b.roomName)}</b></td><td>${esc(b.teacherName)}</td>
+      <td><span class="pill ${isOnce(b)?"once":"rec"}">${esc(periodLabel(b))}</span><div class="small">יום ${esc(b.day)}</div></td>
+      <td style="white-space:nowrap">${esc(b.start)}–${esc(b.end)}</td>
+      <td style="white-space:nowrap">${isPastOnce(b) ? "" : `<button class="secondary sm" type="button" onclick="adminEditBooking('${esc(b.id)}')">שינוי</button> `}<button class="danger sm" type="button" onclick="adminDeleteBooking('${esc(b.id)}')">מחיקה</button></td>
+    </tr>`).join("")}</tbody></table>`;
+}
+function adminEditBooking(id){
+  const b = bookings().find(x => x.id === id);
+  if(!b) return toast("השיבוץ לא נמצא", "err");
+  closeAdmin();
+  state.verifiedCode = "";
+  addMsg(`עריכת שיבוץ של ${b.teacherName} על ידי מנהל/ת.`);
+  proceedExisting(b, "edit");
+  document.querySelector(".chat").scrollIntoView({behavior:"smooth", block:"start"});
+}
+async function adminDeleteBooking(id){
+  const b = bookings().find(x => x.id === id);
+  if(!b) return;
+  if(!confirm(`למחוק את השיבוץ של ${b.teacherName} בחדר ${b.roomName} (${periodLabel(b)}, יום ${b.day} ${b.start}–${b.end})?`)) return;
+  try{
+    if(apiUrl()) await deleteBookingRemote(id);
+    saveLocalBookings(bookings().filter(x => x.id !== id));
+    if(apiUrl()) await loadRemoteData();
+    refreshViews();
+    toast("השיבוץ נמחק", "ok");
+  }catch(e){
+    toast("המחיקה נכשלה: " + e.message, "err");
+  }
 }
 
 /* ---------- side panel ---------- */
@@ -1290,7 +1485,7 @@ async function adminLogin(){
     ADMIN_PASS = p;
     document.getElementById("adminLogin").classList.add("hidden");
     document.getElementById("adminPanel").classList.remove("hidden");
-    renderAdminRooms();
+    renderAdminRooms(); renderAdminBookings();
   }catch(e){
     toast("סיסמה שגויה או אין חיבור לגיליון", "err");
   }finally{
@@ -1443,7 +1638,7 @@ async function reassignFromRoom(roomId, opts){
   if(apiUrl()){
     for(const m of moves){
       const newRec = {
-        id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())+Math.random().toString(36).slice(2,8),
+        id: newId(verifierOf(m.booking.id)),
         createdAt: m.booking.createdAt || new Date().toISOString(),
         teacherName: m.booking.teacherName, semester: m.booking.semester,
         day: m.booking.day, start: m.booking.start, end: m.booking.end,
