@@ -526,10 +526,14 @@ function periodLabel(b){
 /* ---------- semester calendar ----------
    All dates inclusive (YYYY-MM-DD). To add a new academic year, add a line.
    aStart may be left empty: semester א׳ is then assumed to start ~100 days before aEnd.
+   Summer between two listed years counts as a break.
    A date that no year covers is "unknown" and is treated safely
    (a one-time booking on it clashes with every recurring booking on that weekday). */
 const SEMESTER_CALENDAR = [
-  {year:'תשפ"ו', aStart:"", aEnd:"2026-01-23", bStart:"2026-03-22", bEnd:"2026-07-03"},
+  // Source: לוח שנה אקדמי, המזכירות האקדמית, האוניברסיטה העברית
+  {year:'תשפ"ו', aStart:"2025-10-19", aEnd:"2026-01-23", bStart:"2026-03-22", bEnd:"2026-07-03"},
+  {year:'תשפ"ז', aStart:"2026-10-11", aEnd:"2027-01-15", bStart:"2027-03-07", bEnd:"2027-06-29"},
+  {year:'תשפ"ח', aStart:"2027-10-26", aEnd:"2028-01-27", bStart:"2028-03-19", bEnd:"2028-07-05"},
 ];
 function addDays(iso, n){ const d = dateFromISO(iso); d.setDate(d.getDate()+n); return isoOf(d); }
 function calendarYears(){
