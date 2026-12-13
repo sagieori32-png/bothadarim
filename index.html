@@ -6,24 +6,26 @@
   <title>מערכת לשיבוץ חדר לשעת קבלה</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#f3f4f8;
-      --paper:#fdfdfb;
-      --text:#1b2333;
-      --muted:#69707f;
+      --bg:#eef1f7;
+      --paper:#ffffff;
+      --text:#18202f;
+      --muted:#667085;
       --primary:#1f3a8f;
-      --primary-deep:#15265e;
-      --primary-soft:#e9eefc;
-      --accent:#b0443c;
-      --line:#e3e6ee;
-      --ok:#0e7a5f; --ok-bg:#e7f6f0;
-      --warn:#96620b; --warn-bg:#fdf3e0;
-      --bad:#b32424; --bad-bg:#fdeaea;
-      --shadow:0 14px 40px rgba(21,38,94,.10);
-      --shadow-soft:0 4px 14px rgba(21,38,94,.07);
-      --radius:20px;
+      --primary-deep:#132559;
+      --primary-soft:#eaf0fd;
+      --primary-line:#c9d6f6;
+      --gold:#c08a2b; --gold-bg:#fbf3e3;
+      --line:#e4e7ef;
+      --ok:#0e7a5f; --ok-bg:#e6f6ef;
+      --warn:#93600a; --warn-bg:#fdf2dd;
+      --bad:#b42323; --bad-bg:#fdeaea;
+      --once:#7a3fb0; --once-bg:#f3ebfb; --once-line:#dcc7f2;
+      --shadow:0 18px 44px -18px rgba(19,37,89,.28);
+      --shadow-soft:0 4px 14px rgba(19,37,89,.07);
+      --radius:22px;
       --font-body:"Heebo","Noto Sans Hebrew",Arial,sans-serif;
       --font-display:"Frank Ruhl Libre","Heebo",serif;
     }
@@ -32,65 +34,95 @@
     body{
       margin:0;color:var(--text);font-family:var(--font-body);
       background:
-        radial-gradient(1100px 500px at 85% -10%, #e7ecfb 0%, transparent 60%),
-        radial-gradient(900px 420px at -10% 15%, #f6efe9 0%, transparent 55%),
+        radial-gradient(1200px 520px at 90% -12%, #dfe6fb 0%, transparent 60%),
+        radial-gradient(900px 440px at -10% 10%, #f5ece2 0%, transparent 55%),
         var(--bg);
       min-height:100vh;
     }
-    .wrap{max-width:1140px;margin:0 auto;padding:30px 20px 60px}
+    .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 70px}
 
     /* ---------- Header ---------- */
-    header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap}
-    .brand{display:flex;align-items:center;gap:16px}
+    header.top{
+      display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+      margin-bottom:22px;padding:20px 22px;border-radius:var(--radius);
+      background:linear-gradient(120deg,var(--primary-deep) 0%,#1f3a8f 55%,#2c4fb8 100%);
+      color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;
+    }
+    header.top::after{
+      content:"";position:absolute;inset:auto -80px -120px auto;width:320px;height:320px;border-radius:50%;
+      background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%);pointer-events:none;
+    }
+    .brand{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
     .logo{
-      width:62px;height:62px;border-radius:16px;flex-shrink:0;
-      background:linear-gradient(150deg,var(--primary-deep),#3457c4);
-      display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800;
-      letter-spacing:.06em;box-shadow:var(--shadow);
-      border:1px solid rgba(255,255,255,.25);
+      width:60px;height:60px;border-radius:16px;flex-shrink:0;
+      background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);
+      display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;letter-spacing:.07em;
     }
-    .schoolTitle{font-size:14px;font-weight:700;color:var(--primary);margin-bottom:4px;letter-spacing:.01em}
-    h1{margin:0;font-family:var(--font-display);font-size:31px;font-weight:900;line-height:1.15;color:var(--primary-deep)}
-    .sub{margin:7px 0 0;color:var(--muted);font-size:14px}
-    .topActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .schoolTitle{font-size:13.5px;font-weight:600;opacity:.82;margin-bottom:3px}
+    @media(max-width:560px){h1{font-size:24px!important}header.top{padding:16px}.chat,.side,.board{padding:16px!important}.chat{min-height:0}}
+    h1{margin:0;font-family:var(--font-display);font-size:30px;font-weight:900;line-height:1.15}
+    .sub{margin:6px 0 0;font-size:14px;opacity:.85}
+    .topActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}
+    header.top .ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+    header.top .ghost:hover:not(:disabled){background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5)}
+    header.top .gold{background:#fff;color:var(--primary-deep)}
+    header.top .gold:hover:not(:disabled){background:#f1f4fc}
 
-    /* sync chip */
     .syncChip{
-      display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
-      padding:7px 13px;border-radius:999px;border:1px solid var(--line);
-      background:#fff;color:var(--muted);box-shadow:var(--shadow-soft);
-      max-width:340px;transition:background .25s,color .25s,border-color .25s;
+      display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+      padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;
+      border:1px solid rgba(255,255,255,.25);max-width:330px;
     }
+    .syncChip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .syncChip .dot{width:8px;height:8px;border-radius:50%;background:#c7ccd8;flex-shrink:0}
-    .syncChip.ok{background:var(--ok-bg);color:var(--ok);border-color:#bfe6d8}
-    .syncChip.ok .dot{background:var(--ok)}
-    .syncChip.busy{background:var(--primary-soft);color:var(--primary);border-color:#ccd8f5}
-    .syncChip.busy .dot{background:var(--primary);animation:pulse 1s infinite}
-    .syncChip.err{background:var(--bad-bg);color:var(--bad);border-color:#f3c6c6}
-    .syncChip.err .dot{background:var(--bad)}
+    .syncChip.ok,.syncChip.busy,.syncChip.err{color:#fff;font-weight:600}
+    .syncChip.ok .dot{background:#5be0b3}
+    .syncChip.busy .dot{background:#ffd76a;animation:pulse 1s infinite}
+    .syncChip.err{background:rgba(255,120,120,.18);border-color:rgba(255,160,160,.5)}
+    .syncChip.err .dot{background:#ff8d8d}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
     /* ---------- Layout ---------- */
-    .grid{display:grid;grid-template-columns:1.08fr .92fr;gap:22px;align-items:start}
-    @media(max-width:920px){.grid{grid-template-columns:1fr}}
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+    @media(max-width:940px){.grid{grid-template-columns:1fr}}
+    .grid > *{min-width:0}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .cardHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .cardHead h2{margin:0;font-size:19px;font-family:var(--font-display);font-weight:900;color:var(--primary-deep)}
+    h3.sec{font-size:16px;margin:0 0 10px;font-family:var(--font-display);font-weight:700;color:var(--primary-deep)}
+
+    /* ---------- Stepper ---------- */
+    .stepper{display:flex;gap:6px;margin:0 0 16px;padding:0;list-style:none;counter-reset:st}
+    .stepper li{
+      flex:1;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:#9aa1b0;
+      padding:8px 8px;border-radius:12px;background:#f5f6fa;min-width:0;
+    }
+    .stepper li span.n{
+      width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;
+      background:#e3e6ee;color:#7b8394;font-size:11.5px;font-weight:800;
+    }
+    .stepper li span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .stepper li.done{color:var(--ok);background:var(--ok-bg)}
+    .stepper li.done span.n{background:var(--ok);color:#fff}
+    .stepper li.cur{color:var(--primary-deep);background:var(--primary-soft);box-shadow:inset 0 0 0 1.5px var(--primary-line)}
+    .stepper li.cur span.n{background:var(--primary);color:#fff}
+    @media(max-width:560px){.stepper li span.t{display:none}.stepper li{justify-content:center}}
 
     /* ---------- Chat ---------- */
-    .chat{padding:22px;min-height:580px;display:flex;flex-direction:column}
-    .messages{flex:1;display:flex;flex-direction:column;gap:12px;overflow:auto;padding-bottom:16px;scroll-behavior:smooth}
+    .chat{padding:22px;min-height:600px;display:flex;flex-direction:column}
+    .messages{flex:1;display:flex;flex-direction:column;gap:11px;overflow:auto;padding:2px 2px 16px;max-height:440px;scroll-behavior:smooth}
     .messages::-webkit-scrollbar{width:8px}
     .messages::-webkit-scrollbar-thumb{background:#d6dae6;border-radius:8px}
-    .msg{
-      max-width:92%;padding:13px 16px;border-radius:16px;line-height:1.6;font-size:15px;
-      white-space:pre-wrap;animation:msgIn .28s ease both;
-    }
+    .msg{max-width:90%;padding:12px 15px;border-radius:16px;line-height:1.6;font-size:15px;white-space:pre-wrap;animation:msgIn .28s ease both}
     @keyframes msgIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-    @media(prefers-reduced-motion:reduce){.msg{animation:none}}
-    .bot{align-self:stretch;background:#f7f9fd;border:1px solid var(--line);border-right:4px solid var(--primary);border-radius:14px 4px 14px 14px}
-    .user{align-self:flex-end;background:var(--primary-deep);color:#fff;max-width:72%;border-radius:14px 14px 4px 14px;box-shadow:var(--shadow-soft)}
+    @media(prefers-reduced-motion:reduce){.msg,.successCard,.toast{animation:none!important}}
+    .bot{align-self:flex-start;background:#f6f8fd;border:1px solid var(--line);border-radius:4px 16px 16px 16px;display:flex;gap:10px}
+    .bot::before{content:"";width:8px;height:8px;margin-top:8px;border-radius:50%;background:var(--primary);flex-shrink:0}
+    .user{align-self:flex-end;background:var(--primary);color:#fff;max-width:72%;border-radius:16px 4px 16px 16px;box-shadow:var(--shadow-soft);font-weight:500}
 
-    .panel{border-top:1px solid var(--line);padding-top:16px}
+    .panel{border-top:1px solid var(--line);padding-top:16px;animation:msgIn .25s ease both}
     label{display:block;font-weight:700;margin-bottom:7px;font-size:14px}
+    .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
     input,select,textarea{
       width:100%;border:1.5px solid #d4d9e4;border-radius:12px;padding:11px 13px;font-size:15px;
       background:#fff;font-family:inherit;color:var(--text);transition:border-color .15s,box-shadow .15s;
@@ -99,16 +131,17 @@
     .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
     @media(max-width:650px){.row,.row3{grid-template-columns:1fr}}
-    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+    .spacer{flex:1}
 
     button{
       border:0;border-radius:12px;padding:11px 17px;font-weight:700;cursor:pointer;font-size:15px;
-      font-family:inherit;transition:transform .12s,box-shadow .15s,background .15s,opacity .15s;
+      font-family:inherit;transition:transform .12s,box-shadow .15s,background .15s,opacity .15s,border-color .15s;
     }
     button:focus-visible{outline:3px solid rgba(31,58,143,.35);outline-offset:2px}
     button:active{transform:translateY(1px)}
     button:disabled{opacity:.55;cursor:wait;transform:none}
-    .primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(31,58,143,.25)}
+    .primary{background:var(--primary);color:#fff;box-shadow:0 8px 18px -6px rgba(31,58,143,.45)}
     .primary:hover:not(:disabled){background:var(--primary-deep)}
     .secondary{background:var(--primary-soft);color:var(--primary)}
     .secondary:hover:not(:disabled){background:#dde6fa}
@@ -116,114 +149,244 @@
     .ghost:hover:not(:disabled){border-color:#c3cadb;background:#f8f9fc}
     .danger{background:var(--bad-bg);color:var(--bad)}
     .danger:hover:not(:disabled){background:#f9dcdc}
+    .sm{padding:7px 12px;font-size:13.5px;border-radius:10px}
+
+    /* chips */
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      background:#fff;border:1.5px solid var(--line);color:var(--text);font-weight:600;
+      padding:10px 16px;border-radius:999px;font-size:14.5px;
+    }
+    .chip:hover:not(:disabled){border-color:var(--primary-line);background:var(--primary-soft);color:var(--primary-deep)}
+    .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+    .chip.small{padding:6px 12px;font-size:13px}
+
+    /* choice cards (booking kind / room need) */
+    .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+    .choice{
+      text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px;
+      display:flex;flex-direction:column;gap:6px;color:var(--text);font-weight:500;
+    }
+    .choice:hover:not(:disabled){border-color:var(--primary-line);box-shadow:var(--shadow-soft);transform:translateY(-1px)}
+    .choice .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--primary-soft)}
+    .choice.once .ic{background:var(--once-bg)}
+    .choice b{font-size:16px;font-weight:800;color:var(--primary-deep)}
+    .choice small{font-size:13px;color:var(--muted);line-height:1.5;font-weight:400}
+
+    .dateInfo{margin-top:10px;font-size:14px;font-weight:600;padding:9px 12px;border-radius:12px;background:#f6f8fd;border:1px solid var(--line)}
+    .dateInfo.bad{background:var(--bad-bg);color:var(--bad);border-color:#f3c6c6}
+    .dateInfo.ok{background:var(--once-bg);color:var(--once);border-color:var(--once-line)}
 
     /* room option cards */
-    .opt{border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;margin:10px 0;background:#fff;transition:border-color .15s,box-shadow .15s}
-    .opt:hover{border-color:#bcc8ea;box-shadow:var(--shadow-soft)}
-    .opt h3{margin:0 0 8px;font-size:17px;font-family:var(--font-display);font-weight:700;color:var(--primary-deep)}
-    .pill{display:inline-block;background:#f1f3f8;border-radius:999px;padding:5px 11px;margin:3px 0 0 6px;font-size:13px;color:#414a5d;font-weight:500}
-    .pill.free{background:var(--ok-bg);color:var(--ok);font-weight:700}
+    .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+    .opt{border:1.5px solid var(--line);border-radius:18px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s}
+    .opt:hover{border-color:var(--primary-line);box-shadow:var(--shadow-soft)}
+    .opt h4{margin:0;font-size:20px;font-family:var(--font-display);font-weight:900;color:var(--primary-deep)}
+    .opt .actions{margin-top:auto;padding-top:4px}
+    .opt .actions button{width:100%}
+    .pills{display:flex;flex-wrap:wrap;gap:5px}
+    .pill{display:inline-block;background:#f1f3f8;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#414a5d;font-weight:600}
+    .pill.free{background:var(--ok-bg);color:var(--ok)}
+    .pill.once{background:var(--once-bg);color:var(--once)}
+    .pill.rec{background:var(--primary-soft);color:var(--primary)}
+    .summaryBar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:10px 12px;background:#f6f8fd;border:1px solid var(--line);border-radius:14px;font-size:13px}
 
     /* ---------- Side ---------- */
     .side{padding:20px}
-    .side h2{font-size:17px;margin:0 0 12px;font-family:var(--font-display);font-weight:700;color:var(--primary-deep)}
-    table{width:100%;border-collapse:collapse;font-size:14px;overflow:hidden;border-radius:12px}
+    .tabs{display:flex;gap:4px;padding:4px;background:#f1f3f8;border-radius:14px;margin-bottom:16px}
+    .tab{flex:1;background:transparent;color:var(--muted);padding:9px 10px;font-size:14px;border-radius:11px}
+    .tab[aria-selected="true"]{background:#fff;color:var(--primary-deep);box-shadow:var(--shadow-soft)}
+    .roomList{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+    .roomCard{border:1px solid var(--line);border-radius:16px;padding:12px 13px;background:#fbfcfe;display:flex;flex-direction:column;gap:6px}
+    .roomCard .nm{font-family:var(--font-display);font-weight:900;font-size:20px;color:var(--primary-deep)}
+    .roomCard .meta{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+    .tdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+    .tdot.single{background:var(--ok)}
+    .tdot.shared{background:var(--gold)}
+    .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+
+    table{width:100%;border-collapse:collapse;font-size:13.5px}
     th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right;vertical-align:middle}
-    th{background:#f3f5fa;color:#414a5d;font-weight:700;font-size:13px}
-    tbody tr:nth-child(even),table tr:nth-child(even):not(:first-child){background:#fafbfe}
+    th{background:#f3f5fa;color:#414a5d;font-weight:700;font-size:12.5px;position:sticky;top:0;z-index:1}
+    tbody tr:nth-child(even){background:#fafbfe}
     tr:last-child td{border-bottom:0}
+    tr.past td{opacity:.5}
     .small{font-size:13px;color:var(--muted);line-height:1.55}
-    .status{margin-top:14px;padding:12px 14px;border-radius:14px;background:#f7f9fd;border:1px solid var(--line);font-size:13.5px;display:grid;gap:5px}
     .ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}.bad{color:var(--bad);font-weight:700}
     .hidden{display:none!important}
-    .adminBlock{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-    .bookingsBox,.adminBox{margin-top:14px;max-height:400px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
-    .emptyState{padding:16px;color:var(--muted);font-size:14px}
-    textarea{height:150px;font-size:13px;direction:ltr}
-    .toggle{display:flex;align-items:center;gap:7px;white-space:nowrap}
-    .toggle input{width:auto}
-    .loginBox{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
-    .inactive{opacity:.5}
-    .reassignAlert{margin:0 0 14px;padding:14px 16px;border:1px solid #f0c36d;background:#fff8e6;border-radius:14px;color:#6b4e00}
-    .reassignAlert ul{margin:8px 0 10px;padding-inline-start:20px}
-    .reassignAlert li{margin:3px 0}
+    .filters{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+    .filters input,.filters select{padding:9px 11px;font-size:14px}
+    .bookingsBox,.adminBox{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .emptyState{padding:22px 16px;color:var(--muted);font-size:14px;text-align:center}
+    .countLine{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
 
-    /* status badges in bookings table */
-    .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
     .badge.synced{background:var(--ok-bg);color:var(--ok)}
     .badge.pending{background:var(--warn-bg);color:var(--warn)}
     .badge.error{background:var(--bad-bg);color:var(--bad)}
     .badge.local{background:#eef0f5;color:var(--muted)}
-    .retryBtn{padding:4px 10px;font-size:12.5px;border-radius:8px;margin-top:4px}
+    .badge.past{background:#eef0f5;color:var(--muted)}
+    .retryBtn{padding:4px 10px;font-size:12px;border-radius:8px;margin-top:4px}
 
-    /* success card */
+    /* ---------- Occupancy board ---------- */
+    .board{margin-top:22px;padding:22px}
+    .boardControls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+    .boardControls > div{min-width:170px}
+    .boardControls input,.boardControls select{padding:9px 11px;font-size:14px}
+    .boardScroll{overflow-x:auto;margin-top:16px}
+    .boardInner{min-width:720px;padding-left:26px}
+    .bRow{display:grid;grid-template-columns:110px 1fr;align-items:stretch;border-bottom:1px solid var(--line)}
+    .bRow:last-child{border-bottom:0}
+    .bRoom{padding:10px 8px;font-weight:800;color:var(--primary-deep);display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:15px}
+    .bRoom small{font-weight:500;color:var(--muted);font-size:11.5px;display:flex;align-items:center;gap:5px}
+    .bTrack{position:relative;background:
+      repeating-linear-gradient(to left,transparent 0,transparent calc(10% - 1px),#eceff5 calc(10% - 1px),#eceff5 10%);
+      margin:6px 0;border-radius:10px;background-color:#fafbfe}
+    .bScale{position:relative;height:22px;margin-right:110px}
+    .bScale span{position:absolute;top:0;transform:translateX(50%);font-size:11.5px;color:var(--muted);font-weight:600}
+    .blk{
+      position:absolute;border-radius:9px;padding:3px 7px;font-size:11.5px;line-height:1.3;overflow:hidden;
+      background:var(--primary-soft);border:1px solid var(--primary-line);color:var(--primary-deep);font-weight:600;
+      white-space:nowrap;text-overflow:ellipsis;
+    }
+    .blk.once{background:var(--once-bg);border-color:var(--once-line);color:var(--once)}
+    .blk small{display:block;font-weight:500;opacity:.8}
+    .boardEmpty{padding:26px;text-align:center;color:var(--muted)}
+    .boardStats{display:flex;gap:8px;flex-wrap:wrap}
+
+    /* ---------- success ---------- */
     .successCard{
-      border:1.5px solid #9fd8c6;background:linear-gradient(165deg,#effbf5,#e4f6ee);
-      color:#0b4a3a;border-radius:18px;padding:18px 20px;margin:8px 0;
-      font-size:16px;font-weight:600;line-height:1.7;box-shadow:0 14px 32px rgba(14,122,95,.14);
+      border:1.5px solid #9fd8c6;background:linear-gradient(165deg,#effbf5,#e3f5ed);
+      color:#0b4a3a;border-radius:20px;padding:18px 20px;margin:6px 0;
+      font-size:15.5px;font-weight:500;line-height:1.75;box-shadow:0 16px 34px -14px rgba(14,122,95,.35);
       animation:msgIn .3s ease both;
     }
-    .successCard .title{font-size:20px;margin-bottom:10px;color:#0e7a5f;font-family:var(--font-display);font-weight:900}
+    .successCard .title{font-size:21px;margin-bottom:8px;color:#0e7a5f;font-family:var(--font-display);font-weight:900}
     .successCard .entry b{font-weight:800}
     .successCard .keyInfo{margin-top:10px;padding:9px 13px;background:#fff;border:1px dashed #9fd8c6;border-radius:12px;display:inline-block}
+    .successCard .actions{margin-top:12px}
 
-    /* modal */
-    .modalOverlay{position:fixed;inset:0;background:rgba(17,26,51,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}
-    .modal{background:var(--paper);border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.28);width:min(980px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid var(--line)}
-    .modalHeader{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+    /* ---------- modal ---------- */
+    .modalOverlay{position:fixed;inset:0;background:rgba(17,26,51,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}
+    .modal{background:var(--paper);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.3);width:min(1000px,100%);max-height:90vh;overflow:auto;padding:24px;border:1px solid var(--line)}
+    .modalHeader{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
     .modalHeader h2{margin:0;font-family:var(--font-display);font-weight:900;color:var(--primary-deep)}
+    .adminSection{padding:18px;border:1px solid var(--line);border-radius:18px;margin-top:14px;background:#fcfdff}
+    .adminSection:first-child{margin-top:0}
+    .adminBox td input,.adminBox td select{padding:7px 9px;font-size:13.5px}
+    .toggle{display:flex;align-items:center;gap:7px;white-space:nowrap}
+    .toggle input{width:auto}
+    .loginBox{padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff}
+    .inactive{opacity:.5}
+    .reassignAlert{margin:0 0 14px;padding:14px 16px;border:1px solid #f0c36d;background:#fff8e6;border-radius:14px;color:#6b4e00}
+    .reassignAlert ul{margin:8px 0 10px;padding-inline-start:20px}
+    .reassignAlert li{margin:3px 0}
+    textarea{height:150px;font-size:13px;direction:ltr}
     code{direction:ltr;display:inline-block;background:#f1f3f8;padding:2px 7px;border-radius:7px;font-size:13px}
+
+    /* ---------- toast ---------- */
+    .toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:10000;align-items:center;pointer-events:none}
+    .toast{background:var(--text);color:#fff;padding:11px 18px;border-radius:14px;font-size:14.5px;font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.25);animation:msgIn .25s ease both;max-width:90vw}
+    .toast.err{background:var(--bad)}
+    .toast.ok{background:var(--ok)}
   </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header class="top">
     <div class="brand">
       <div class="logo">HUJI</div>
       <div>
         <div class="schoolTitle">ביה"ס לעבודה סוציאלית ולרווחה חברתית</div>
-        <h1>מערכת לשיבוץ חדר לשעת קבלה</h1>
-        <p class="sub">שיבוץ עצמי למורים מן החוץ לפי סמסטר, יום, שעה והעדפת חדר</p>
+        <h1>שיבוץ חדר לשעת קבלה</h1>
+        <p class="sub">שיבוץ עצמי למורים מן החוץ — קבוע לסמסטר/שנה או חד-פעמי לתאריך מסוים</p>
       </div>
     </div>
     <div class="topActions">
       <span id="syncChip" class="syncChip hidden"><span class="dot"></span><span id="syncChipText"></span></span>
       <button class="ghost" type="button" onclick="resetBot()">התחלה מחדש</button>
-      <button class="secondary" type="button" onclick="openAdmin()">מערכת ניהול</button>
+      <button class="gold" type="button" onclick="openAdmin()">מערכת ניהול</button>
     </div>
   </header>
 
   <div class="grid">
-    <section class="card chat">
-      <div class="messages" id="messages"></div>
+    <section class="card chat" aria-label="שיבוץ חדר">
+      <ol class="stepper" id="stepper"></ol>
+      <div class="messages" id="messages" aria-live="polite"></div>
       <div class="panel" id="panel"></div>
     </section>
 
     <aside class="card side">
-      <h2>מצאי חדרים פעילים לשיבוץ</h2>
-      <table id="roomsTable"></table>
-      <div class="status">
-        <div><span class="ok">●</span> חדר יחיד — מתאים למורה אחד/ת בלבד</div>
-        <div><span class="warn">●</span> חדר עם כמה עמדות — מאפשר שיבוץ מקביל</div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabRooms" aria-selected="true" onclick="showSideTab('rooms')">חדרים</button>
+        <button class="tab" role="tab" id="tabBookings" aria-selected="false" onclick="showSideTab('bookings')">שיבוצים קיימים</button>
       </div>
 
-      <div class="adminBlock">
-        <h2>שיבוצים קיימים במערכת</h2>
-        <p class="small">הטבלה מתעדכנת מהגיליון בכל לחיצה על רענון. Google Sheets הוא מקור הנתונים המרכזי.</p>
-        <div class="actions">
-          <button class="secondary" type="button" id="refreshBookingsBtn" onclick="forceRemoteRefresh()">הצג / רענן טבלת שיבוצים</button>
-          <button class="ghost" type="button" onclick="hideBookingsTable()">הסתר טבלה</button>
+      <div id="sideRooms">
+        <h3 class="sec">חדרים פעילים לשיבוץ</h3>
+        <div id="roomsList" class="roomList"></div>
+        <div class="legend">
+          <span><i class="tdot single"></i> חדר יחיד — מורה אחד/ת</span>
+          <span><i class="tdot shared"></i> כמה עמדות — שיבוץ מקביל</span>
         </div>
-        <div id="bookingsBox" class="bookingsBox hidden"></div>
+      </div>
+
+      <div id="sideBookings" class="hidden">
+        <div class="cardHead" style="margin-bottom:10px">
+          <h3 class="sec" style="margin:0">שיבוצים במערכת</h3>
+          <button class="secondary sm" type="button" id="refreshBookingsBtn" onclick="forceRemoteRefresh()">רענון מהגיליון</button>
+        </div>
+        <div class="filters">
+          <input id="bkSearch" placeholder="חיפוש לפי שם או חדר" oninput="renderBookingsTable()">
+          <select id="bkKind" onchange="renderBookingsTable()">
+            <option value="all">הכול</option>
+            <option value="rec">קבועים</option>
+            <option value="once">חד-פעמיים</option>
+          </select>
+        </div>
+        <div id="bookingsBox" class="bookingsBox"></div>
+        <div class="countLine" id="bkCount"></div>
       </div>
     </aside>
   </div>
+
+  <section class="card board" aria-label="לוח תפוסה">
+    <div class="cardHead">
+      <div>
+        <h2>לוח תפוסת חדרים</h2>
+        <p class="small" style="margin:4px 0 0">בחרו תאריך כדי לראות אילו חדרים תפוסים ומתי — שיבוצים קבועים (לפי הסמסטר של התאריך) וחד-פעמיים יחד.</p>
+      </div>
+      <div class="boardStats" id="boardStats"></div>
+    </div>
+    <div class="boardControls">
+      <div><label for="boardDate">תאריך</label><input type="date" id="boardDate" onchange="renderBoard()"></div>
+      <div><label for="boardSem">שיבוצים קבועים של</label>
+        <select id="boardSem" onchange="renderBoard()">
+          <option value="auto">לפי התאריך (מומלץ)</option>
+          <option value="all">כל הסמסטרים</option>
+          <option value="א׳">סמסטר א׳ (+שנתי)</option>
+          <option value="ב׳">סמסטר ב׳ (+שנתי)</option>
+        </select>
+      </div>
+      <div class="chips" style="min-width:0">
+        <button class="chip small" type="button" onclick="shiftBoard(-1)">→ יום קודם</button>
+        <button class="chip small" type="button" onclick="setBoardToday()">היום</button>
+        <button class="chip small" type="button" onclick="shiftBoard(1)">יום הבא ←</button>
+      </div>
+    </div>
+    <div class="boardScroll"><div class="boardInner" id="boardInner"></div></div>
+    <div class="legend">
+      <span><i class="tdot" style="background:var(--primary)"></i> שיבוץ קבוע</span>
+      <span><i class="tdot" style="background:var(--once)"></i> שיבוץ חד-פעמי</span>
+    </div>
+  </section>
 </div>
 
-<div id="adminModal" class="modalOverlay hidden">
-  <div class="modal">
+<div id="adminModal" class="modalOverlay hidden" onclick="if(event.target===this)closeAdmin()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
     <div class="modalHeader">
-      <h2>מערכת ניהול</h2>
+      <h2 id="adminTitle">מערכת ניהול</h2>
       <button class="ghost" type="button" onclick="closeAdmin()">סגירה</button>
     </div>
 
@@ -237,39 +400,20 @@
     </div>
 
     <div id="adminPanel" class="hidden">
-      <div class="adminBlock" style="margin-top:0;padding-top:0;border-top:0">
-        <h2>חיבור ל־Google Sheets</h2>
-        <p class="small">אזור זה גלוי למנהלים בלבד. כאן ניתן להגדיר או לעדכן את כתובת ה־Web App.</p>
-        <label>כתובת Web App</label>
-        <input id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-        <div class="actions">
-          <button class="primary" type="button" onclick="saveApiUrl()">שמור חיבור</button>
-          <button class="secondary" type="button" onclick="loadRemoteData()">טען נתונים מהגיליון</button>
+      <div class="adminSection">
+        <div class="cardHead" style="margin-bottom:8px">
+          <h3 class="sec" style="margin:0">ניהול חדרים</h3>
+          <div class="actions" style="margin:0">
+            <button class="secondary sm" type="button" onclick="renderAdminRooms()">רענון רשימה</button>
+            <button class="ghost sm" type="button" onclick="adminLogout()">יציאה מניהול</button>
+          </div>
         </div>
-        <p id="syncStatus" class="small"></p>
+        <p class="small">קובעים אילו חדרים רלוונטיים לשנת הלימודים, משנים פרטים ומוסיפים חדרים. השינויים נשמרים ב־Google Sheets.</p>
+        <div id="adminRoomsBox" class="adminBox"></div>
       </div>
 
-      <div class="adminBlock">
-        <h2>החלפת סיסמת ניהול</h2>
-        <p class="small">הסיסמה מאוחסנת בשרת (Google Apps Script) ולא בקוד. החלפה כאן מעדכנת אותה מיידית לכל המנהלים.</p>
-        <div class="row3">
-          <div><label>סיסמה נוכחית</label><input id="curPass" type="password" autocomplete="off"></div>
-          <div><label>סיסמה חדשה</label><input id="newPass1" type="password" autocomplete="new-password"></div>
-          <div><label>אימות סיסמה חדשה</label><input id="newPass2" type="password" autocomplete="new-password"></div>
-        </div>
-        <div class="actions"><button class="primary" type="button" id="changePassBtn" onclick="changeAdminPassword()">החלף סיסמה</button></div>
-        <p id="changePassMsg" class="small"></p>
-      </div>
-
-      <p class="small">כאן ניתן לקבוע אילו חדרים רלוונטיים לשנת הלימודים, לשנות פרטי חדרים קיימים ולהוסיף חדרים חדשים. השינויים יישמרו ב־Google Sheets כאשר מוגדר חיבור.</p>
-      <div class="actions">
-        <button class="secondary" type="button" onclick="renderAdminRooms()">רענון רשימת חדרים</button>
-        <button class="ghost" type="button" onclick="adminLogout()">יציאה מניהול</button>
-      </div>
-      <div id="adminRoomsBox" class="adminBox"></div>
-
-      <div class="adminBlock">
-        <h2>הוספת חדר חדש</h2>
+      <div class="adminSection">
+        <h3 class="sec">הוספת חדר חדש</h3>
         <div class="row3">
           <div><label>מספר/שם חדר</label><input id="newRoomName" placeholder="לדוגמה: 422"></div>
           <div><label>סוג חדר</label><select id="newRoomType"><option value="single">חדר יחיד</option><option value="shared">כמה עמדות</option></select></div>
@@ -282,18 +426,45 @@
         <div class="actions"><button class="primary" type="button" onclick="addRoom()">הוסף חדר</button></div>
       </div>
 
-      <div class="adminBlock">
-        <h2>ניהול נתונים</h2>
-        <p class="small">ייצוא הנתונים משמש לגיבוי. לאחר חיבור ל־Sheets, המקור המרכזי הוא הגיליון.</p>
+      <div class="adminSection">
+        <h3 class="sec">ניהול נתונים</h3>
+        <p class="small">שיבוצים חד-פעמיים שתאריכם עבר אינם חוסמים חדרים, אך אפשר לנקות אותם מהגיליון. הייצוא משמש לגיבוי.</p>
         <div class="actions">
+          <button class="secondary" type="button" id="purgeBtn" onclick="purgePastOnce()">מחיקת שיבוצים חד-פעמיים שעברו</button>
           <button class="secondary" type="button" onclick="exportData()">ייצוא JSON</button>
           <button class="danger" type="button" onclick="clearBookings()">מחיקת כל השיבוצים</button>
         </div>
-        <textarea id="exportBox" placeholder="כאן יופיע ייצוא הנתונים"></textarea>
+        <textarea id="exportBox" style="margin-top:12px" placeholder="כאן יופיע ייצוא הנתונים"></textarea>
+      </div>
+
+      <div class="adminSection">
+        <h3 class="sec">חיבור ל־Google Sheets</h3>
+        <p class="small">כתובת ה־Web App של Google Apps Script.</p>
+        <label>כתובת Web App</label>
+        <input id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="actions">
+          <button class="primary" type="button" onclick="saveApiUrl()">שמור חיבור</button>
+          <button class="secondary" type="button" onclick="loadRemoteData()">טען נתונים מהגיליון</button>
+        </div>
+        <p id="syncStatus" class="small"></p>
+      </div>
+
+      <div class="adminSection">
+        <h3 class="sec">החלפת סיסמת ניהול</h3>
+        <p class="small">הסיסמה מאוחסנת בשרת (Google Apps Script) ולא בקוד. החלפה כאן מעדכנת אותה מיידית לכל המנהלים.</p>
+        <div class="row3">
+          <div><label>סיסמה נוכחית</label><input id="curPass" type="password" autocomplete="off"></div>
+          <div><label>סיסמה חדשה</label><input id="newPass1" type="password" autocomplete="new-password"></div>
+          <div><label>אימות סיסמה חדשה</label><input id="newPass2" type="password" autocomplete="new-password"></div>
+        </div>
+        <div class="actions"><button class="primary" type="button" id="changePassBtn" onclick="changeAdminPassword()">החלף סיסמה</button></div>
+        <p id="changePassMsg" class="small"></p>
       </div>
     </div>
   </div>
 </div>
+
+<div class="toasts" id="toasts" aria-live="assertive"></div>
 
 <script>
 const DEFAULT_ROOMS = [
@@ -308,38 +479,104 @@ const DEFAULT_ROOMS = [
 ];
 
 const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי"];
+const WEEKDAYS_ALL = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const SEMESTERS = ["א׳","ב׳","שנתי"];
+const DAY_START = "08:00", DAY_END = "18:00";
 const HOURS = [];
 for(let h=8; h<=18; h++){
   HOURS.push(String(h).padStart(2,"0")+":00");
   if(h<18) HOURS.push(String(h).padStart(2,"0")+":30");
 }
 
-let state = { form: {name:"", semester:"", day:"", start:"", end:"", roomNeed:""}, options: [] };
+/* ---------- one-time bookings ----------
+   A one-time booking is stored in the same sheet columns as a recurring one,
+   so the existing Apps Script needs no changes:
+     semester = "חד-פעמי 2026-12-20"   (prefix + ISO date)
+     day      = the Hebrew weekday of that date
+   Extra fields (kind, date) are also sent, in case the sheet has columns for them. */
+const ONCE_PREFIX = "חד-פעמי";
+function onceSemester(iso){ return ONCE_PREFIX + " " + iso; }
+function onceDate(sem){
+  const m = String(sem ?? "").match(/(\d{4}-\d{2}-\d{2})/);
+  return (String(sem ?? "").startsWith(ONCE_PREFIX) && m) ? m[1] : null;
+}
+function isOnce(b){ return !!onceDate(b.semester); }
+function todayISO(){ return isoOf(new Date()); }
+function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dateFromISO(iso){ const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d); }
+function weekdayOf(iso){ return WEEKDAYS_ALL[dateFromISO(iso).getDay()]; }
+function fmtDate(iso){ const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
+function isPastOnce(b){ const d = onceDate(b.semester); return !!d && d < todayISO(); }
+function periodLabel(b){
+  const d = onceDate(b.semester);
+  if(d) return `חד-פעמי · ${fmtDate(d)}`;
+  return b.semester === "שנתי" ? "שנתי" : `סמסטר ${b.semester}`;
+}
+/* ---------- semester calendar ----------
+   All dates inclusive (YYYY-MM-DD). To add a new academic year, add a line.
+   aStart may be left empty: semester א׳ is then assumed to start ~100 days before aEnd.
+   A date that no year covers is "unknown" and is treated safely
+   (a one-time booking on it clashes with every recurring booking on that weekday). */
+const SEMESTER_CALENDAR = [
+  {year:'תשפ"ו', aStart:"", aEnd:"2026-01-23", bStart:"2026-03-22", bEnd:"2026-07-03"},
+];
+function addDays(iso, n){ const d = dateFromISO(iso); d.setDate(d.getDate()+n); return isoOf(d); }
+function calendarYears(){
+  return SEMESTER_CALENDAR.slice().sort((x,y)=>x.aEnd.localeCompare(y.aEnd))
+    .map(y => ({...y, aStart: y.aStart || addDays(y.aEnd, -100)}));
+}
+/* returns {p:"א׳"|"ב׳"|"break"|"unknown", year} */
+function periodOfDate(iso){
+  const cal = calendarYears();
+  for(let i=0;i<cal.length;i++){
+    const y = cal[i], next = cal[i+1];
+    if(iso >= y.aStart && iso <= y.aEnd) return {p:"א׳", year:y.year};
+    if(iso > y.aEnd && iso < y.bStart) return {p:"break", year:y.year};
+    if(iso >= y.bStart && iso <= y.bEnd) return {p:"ב׳", year:y.year};
+    if(next && iso > y.bEnd && iso < next.aStart) return {p:"break", year:y.year};
+  }
+  return {p:"unknown", year:""};
+}
+function periodText(iso){
+  const r = periodOfDate(iso);
+  if(r.p === "unknown") return "מחוץ ללוח הסמסטרים";
+  if(r.p === "break") return "חופשה בין סמסטרים";
+  return `סמסטר ${r.p} ${r.year}`;
+}
+/* Is a recurring booking of semester `sem` in effect on date `iso`? */
+function recurringOnDate(sem, iso){
+  const r = periodOfDate(iso);
+  if(r.p === "unknown") return true;     // unknown dates: stay safe
+  if(r.p === "break") return false;
+  return sem === r.p || sem === "שנתי";
+}
+/* Do two bookings (same weekday assumed) fall in overlapping periods?
+   - two one-time bookings: only if same date
+   - one-time vs recurring: if that date falls in the recurring booking's semester
+   - past one-time bookings never clash
+   - two recurring: same semester, or either is annual */
+function periodClash(a, b){
+  const da = onceDate(a), db = onceDate(b);
+  const today = todayISO();
+  if(da && da < today) return false;
+  if(db && db < today) return false;
+  if(da && db) return da === db;
+  if(da) return recurringOnDate(b, da);
+  if(db) return recurringOnDate(a, db);
+  return a === b || a === "שנתי" || b === "שנתי";
+}
 
-/* ---------- safe storage ----------
-   Some environments (sandboxed previews, private browsing with blocked
-   storage) throw QuotaExceededError on any localStorage write. This wrapper
-   falls back to in-memory storage so the app keeps working — Google Sheets
-   remains the real source of truth either way. */
+let state = newState();
+function newState(){ return { form:{name:"", kind:"", semester:"", day:"", date:"", start:"", end:"", roomNeed:""}, options:[] }; }
+
+/* ---------- safe storage ---------- */
 const store = (function(){
   const mem = new Map();
   let usable = false;
-  try{
-    const k = "__storageTest__";
-    localStorage.setItem(k, "1");
-    localStorage.removeItem(k);
-    usable = true;
-  }catch(e){ usable = false; }
+  try{ const k="__storageTest__"; localStorage.setItem(k,"1"); localStorage.removeItem(k); usable = true; }catch(e){ usable = false; }
   return {
-    get(key){
-      if(usable){ try{ return localStorage.getItem(key); }catch(e){} }
-      return mem.has(key) ? mem.get(key) : null;
-    },
-    set(key, value){
-      if(usable){ try{ localStorage.setItem(key, value); return; }catch(e){ usable = false; } }
-      mem.set(key, value);
-    }
+    get(key){ if(usable){ try{ return localStorage.getItem(key); }catch(e){} } return mem.has(key) ? mem.get(key) : null; },
+    set(key, value){ if(usable){ try{ localStorage.setItem(key, value); return; }catch(e){ usable = false; } } mem.set(key, value); }
   };
 })();
 
@@ -352,8 +589,7 @@ function saveApiUrl(){
   syncMsg(v ? "כתובת החיבור נשמרה." : "כתובת החיבור נמחקה.", v ? "ok" : "err");
 }
 
-/* ---------- sync status (admin text + header chip) ---------- */
-function syncMsg(t, mode){ // mode: "busy" | "ok" | "err"
+function syncMsg(t, mode){
   const el = document.getElementById("syncStatus");
   if(el) el.textContent = t;
   const chip = document.getElementById("syncChip");
@@ -362,25 +598,27 @@ function syncMsg(t, mode){ // mode: "busy" | "ok" | "err"
   chip.classList.remove("hidden","ok","busy","err");
   if(mode) chip.classList.add(mode);
   chipText.textContent = t;
+  chip.title = t;
+}
+function toast(t, mode){
+  const el = document.createElement("div");
+  el.className = "toast " + (mode || "");
+  el.textContent = t;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3600);
 }
 
-/* ---------- escaping (prevents broken HTML / injection from names) ---------- */
 function esc(s){
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-/* ---------- data normalization (fixes sync bugs) ----------
-   Google Sheets often returns:
-   - times as full dates ("1899-12-30T08:00:00.000Z" or "Sat Dec 30 1899 08:00:00 GMT+0200")
-   - numbers as strings ("2")
-   - booleans as strings ("TRUE"/"FALSE")
-   Without normalization, overlap checks and the active-room filter silently break. */
+/* ---------- normalization ---------- */
 function normTime(t){
   if(t == null) return "";
   t = String(t).trim();
-  let m = t.match(/^(\d{1,2}):(\d{2})/);            // "8:30", "08:30", "08:30:00"
+  let m = t.match(/^(\d{1,2}):(\d{2})/);
   if(m) return m[1].padStart(2,"0") + ":" + m[2];
-  const d = new Date(t);                             // ISO / date strings from Sheets
+  const d = new Date(t);
   if(!isNaN(d)) return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
   return t;
 }
@@ -402,11 +640,15 @@ function normalizeRoom(r){
   };
 }
 function normalizeBooking(b){
+  let semester = String(b.semester ?? "").trim();
+  // If the sheet keeps a separate date column, rebuild the one-time marker from it
+  const extDate = b.date ? String(b.date).slice(0,10) : "";
+  if(!onceDate(semester) && (b.kind === "once") && /^\d{4}-\d{2}-\d{2}$/.test(extDate)) semester = onceSemester(extDate);
   return {
     ...b,
     id: String(b.id ?? ""),
     teacherName: String(b.teacherName ?? ""),
-    semester: String(b.semester ?? "").trim(),
+    semester,
     day: String(b.day ?? "").trim(),
     start: normTime(b.start),
     end: normTime(b.end),
@@ -415,10 +657,7 @@ function normalizeBooking(b){
   };
 }
 
-/* ---------- API ----------
-   Timeout is implemented with Promise.race rather than AbortSignal:
-   some embedded/preview environments proxy fetch through postMessage,
-   and AbortSignal cannot be cloned there — passing it breaks every request. */
+/* ---------- API ---------- */
 async function api(action, payload={}){
   const url = apiUrl();
   if(!url) throw new Error("לא הוגדרה כתובת Web App");
@@ -430,9 +669,7 @@ async function api(action, payload={}){
   const needsAuth = ["upsertRoom","deleteRoom","deleteBooking","clearBookings"];
   if(needsAuth.includes(action) && reqBody.adminPass === undefined) reqBody.adminPass = ADMIN_PASS;
   const request = fetch(url + (url.includes("?") ? "&" : "?") + "_ts=" + Date.now(), {
-    method:"POST",
-    mode:"cors",
-    cache:"no-store",
+    method:"POST", mode:"cors", cache:"no-store",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify(reqBody)
   });
@@ -444,9 +681,7 @@ async function api(action, payload={}){
     catch{ throw new Error("התקבלה תשובה לא תקינה מהגיליון. ודא/י שה־Web App פרוס כ־Anyone."); }
     if(!data.ok) throw new Error(data.error || "שגיאה לא ידועה");
     return data;
-  }finally{
-    clearTimeout(timer);
-  }
+  }finally{ clearTimeout(timer); }
 }
 
 /* ---------- local storage ---------- */
@@ -466,28 +701,25 @@ function bookings(){
 }
 function saveLocalBookings(arr){ store.set("teacherRoomBookings", JSON.stringify(arr)); }
 
-/* ---------- remote sync ----------
-   Fix: instead of overwriting local data, remote data is MERGED with local
-   bookings that are still pending or failed — so a booking that hasn't reached
-   the sheet yet is never dropped from availability checks or from the table. */
+function refreshViews(){
+  renderRooms();
+  renderBookingsTable();
+  renderBoard();
+  if(!document.getElementById("adminPanel").classList.contains("hidden")) renderAdminRooms();
+}
+
+/* ---------- remote sync ---------- */
 async function loadRemoteData(){
   try{
     syncMsg("טוען נתונים עדכניים מהגיליון...", "busy");
     const data = await api("getData");
-
     const remoteRooms = (data.rooms || []).map(normalizeRoom).filter(r => r.id);
     saveLocalRooms(remoteRooms.length ? remoteRooms : DEFAULT_ROOMS.map(normalizeRoom));
-
     const remote = (data.bookings || []).map(b => ({...normalizeBooking(b), syncStatus:"synced"}));
     const remoteIds = new Set(remote.map(b => b.id));
-    const localUnsynced = bookings().filter(b =>
-      (b.syncStatus === "pending" || b.syncStatus === "error") && !remoteIds.has(b.id)
-    );
+    const localUnsynced = bookings().filter(b => (b.syncStatus === "pending" || b.syncStatus === "error") && !remoteIds.has(b.id));
     saveLocalBookings([...remote, ...localUnsynced]);
-
-    renderRooms();
-    if(!document.getElementById("bookingsBox").classList.contains("hidden")) renderBookingsTable();
-    if(!document.getElementById("adminPanel").classList.contains("hidden")) renderAdminRooms();
+    refreshViews();
     syncMsg("מחובר לגיליון — הנתונים מעודכנים.", "ok");
     return true;
   }catch(e){
@@ -498,131 +730,265 @@ async function loadRemoteData(){
 async function forceRemoteRefresh(){
   const btn = document.getElementById("refreshBookingsBtn");
   if(btn){ btn.disabled = true; btn.textContent = "מרענן..."; }
-  try{
-    if(apiUrl()) await loadRemoteData();
-    renderBookingsTable();
-  }finally{
-    if(btn){ btn.disabled = false; btn.textContent = "הצג / רענן טבלת שיבוצים"; }
-  }
+  try{ if(apiUrl()) await loadRemoteData(); renderBookingsTable(); }
+  finally{ if(btn){ btn.disabled = false; btn.textContent = "רענון מהגיליון"; } }
 }
 async function saveRoomToRemote(room){ if(!apiUrl()) return; await api("upsertRoom", {room}); }
 async function deleteRoomRemote(roomId){ if(!apiUrl()) return; await api("deleteRoom", {roomId}); }
-async function saveBookingToRemote(booking){ if(!apiUrl()) return; await api("addBooking", {booking}); }
+async function saveBookingToRemote(booking){
+  if(!apiUrl()) return;
+  const {syncStatus, ...clean} = booking;
+  await api("addBooking", {booking: clean});
+}
 async function deleteBookingRemote(id){ if(!apiUrl()) return; await api("deleteBooking", {id}); }
 async function clearBookingsRemote(){ if(!apiUrl()) return; await api("clearBookings", {}); }
 
+/* ---------- stepper ---------- */
+const STEPS = ["פרטים","סוג שיבוץ","מועד","שעות","חדר"];
+function setStep(n){
+  document.getElementById("stepper").innerHTML = STEPS.map((s,i)=>{
+    const cls = i < n ? "done" : i === n ? "cur" : "";
+    return `<li class="${cls}"><span class="n">${i < n ? "✓" : i+1}</span><span class="t">${s}</span></li>`;
+  }).join("");
+}
+
 /* ---------- chat UI ---------- */
+function scrollMessages(){ const m = document.getElementById("messages"); m.scrollTop = m.scrollHeight; }
 function addMsg(text, who="bot"){
   const el = document.createElement("div");
   el.className = "msg " + who;
-  el.textContent = text;
+  const span = document.createElement("span");
+  span.textContent = text;
+  el.appendChild(span);
   document.getElementById("messages").appendChild(el);
-  el.scrollIntoView({behavior:"smooth", block:"end"});
+  scrollMessages();
 }
+function setPanel(html){ document.getElementById("panel").innerHTML = html; }
+function userSays(text){ addMsg(text, "user"); }
+function backBtn(fn){ return `<button class="ghost" type="button" onclick="${fn}()">→ חזרה</button>`; }
+
+function whenText(f){
+  if(f.kind === "once") return `יום ${f.day}, ${fmtDate(f.date)}`;
+  return `יום ${f.day} · ${f.semester === "שנתי" ? "שנתי" : "סמסטר " + f.semester}`;
+}
+
 function addSuccessMsg(record, chosen){
+  const once = isOnce(record);
   const el = document.createElement("div");
   el.className = "successCard";
   el.innerHTML = `
     <div class="title">✓ השיבוץ בוצע בהצלחה</div>
     <div class="entry">שם: <b>${esc(record.teacherName)}</b></div>
-    <div class="entry">סמסטר: <b>${esc(record.semester)}</b></div>
-    <div class="entry">יום ושעה: <b>${esc(record.day)}, ${esc(record.start)}–${esc(record.end)}</b></div>
+    <div class="entry">סוג: <b>${once ? "שימוש חד-פעמי" : "שעת קבלה קבועה"}</b></div>
+    <div class="entry">${once ? "תאריך" : "סמסטר"}: <b>${once ? esc(fmtDate(onceDate(record.semester))) + " (יום " + esc(record.day) + ")" : esc(record.semester) + ", כל יום " + esc(record.day)}</b></div>
+    <div class="entry">שעות: <b>${esc(record.start)}–${esc(record.end)}</b></div>
     <div class="entry">חדר: <b>${esc(chosen.name)}</b></div>
     <div class="keyInfo">🔑 מידע כניסה: <b>${esc(chosen.password)}</b></div>
+    ${once ? `<div class="actions"><button class="ghost sm" type="button" data-ics>📅 הוספה ליומן</button></div>` : ""}
   `;
+  if(once){
+    el.querySelector("[data-ics]").addEventListener("click", () => downloadIcs(record, chosen));
+  }
   document.getElementById("messages").appendChild(el);
-  el.scrollIntoView({behavior:"smooth", block:"end"});
+  scrollMessages();
 }
-function setPanel(html){ document.getElementById("panel").innerHTML = html; }
-function userSays(text){ addMsg(text, "user"); }
+function downloadIcs(record, room){
+  const d = onceDate(record.semester).replace(/-/g,"");
+  const t = s => s.replace(":","") + "00";
+  const icsEsc = s => String(s).replace(/[\\;,]/g, m => "\\" + m);
+  const ics = [
+    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//HUJI SW//Room Booking//HE","BEGIN:VEVENT",
+    "UID:" + record.id + "@room-booking",
+    "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),
+    "DTSTART:" + d + "T" + t(record.start),
+    "DTEND:" + d + "T" + t(record.end),
+    "SUMMARY:" + icsEsc("שעת קבלה — חדר " + room.name),
+    "DESCRIPTION:" + icsEsc("מידע כניסה: " + (room.password || "")),
+    "LOCATION:" + icsEsc("חדר " + room.name),
+    "END:VEVENT","END:VCALENDAR"
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"}));
+  a.download = "room-" + (room.id || "booking") + "-" + d + ".ics";
+  document.body.appendChild(a); a.click(); a.remove();
+}
 
 /* ---------- flow ---------- */
 function init(){
   const apiInput = document.getElementById("apiUrlInput");
   if(apiInput) apiInput.value = apiUrl();
-  renderRooms();
-  addMsg("ברוכים הבאים למערכת השיבוץ. נתחיל בכמה פרטים קצרים כדי לאתר חדר פנוי ומתאים לשעת הקבלה.");
+  setBoardToday(true);
+  refreshViews();
+  addMsg("ברוכים הבאים! כמה שאלות קצרות ונאתר חדר פנוי ומתאים — לשעת קבלה קבועה או לשימוש חד-פעמי.");
   askName();
   if(apiUrl()) loadRemoteData();
 }
 function resetBot(){
-  state = {form:{name:"", semester:"", day:"", start:"", end:"", roomNeed:""}, options:[]};
+  state = newState();
   document.getElementById("messages").innerHTML = "";
   const exportBox = document.getElementById("exportBox");
   if(exportBox) exportBox.value = "";
-  init();
-}
-function renderRooms(){
-  const active = activeRooms();
-  const rows = active.map(r => `<tr><td>${esc(r.name)}</td><td>${r.type==="single"?"יחיד":"כמה עמדות"}</td><td>${r.stations}</td></tr>`).join("");
-  document.getElementById("roomsTable").innerHTML = `<tr><th>חדר</th><th>סוג</th><th>עמדות</th></tr>${rows || `<tr><td colspan="3">אין חדרים פעילים לשיבוץ</td></tr>`}`;
+  addMsg("מתחילים מחדש. מה השם המלא?");
+  askName(true);
 }
 
-function askName(){
-  setPanel(`<label>שם מלא</label><input id="name" placeholder="לדוגמה: ד״ר ישראל ישראלי" autofocus onkeydown="if(event.key==='Enter')saveName()">
+function askName(silent){
+  setStep(0);
+  setPanel(`<label for="name">שם מלא</label><input id="name" placeholder="לדוגמה: ד״ר ישראל ישראלי" value="${esc(state.form.name)}" onkeydown="if(event.key==='Enter')saveName()">
   <div class="actions"><button class="primary" type="button" onclick="saveName()">המשך</button></div>`);
   const input = document.getElementById("name");
   if(input) input.focus();
 }
 function saveName(){
   const v = document.getElementById("name").value.trim();
-  if(!v) return alert("נא להזין שם מלא");
-  state.form.name = v; userSays(v); askSemester();
+  if(!v) return toast("נא להזין שם מלא", "err");
+  state.form.name = v; userSays(v); askKind();
 }
-function askSemester(){
-  addMsg("באיזה סמסטר מתקיימת שעת הקבלה?");
-  setPanel(`<label>סמסטר</label><select id="semester">${SEMESTERS.map(s=>`<option>${s}</option>`).join("")}</select>
-  <div class="actions"><button class="primary" type="button" onclick="saveSemester()">המשך</button></div>`);
-}
-function saveSemester(){ const v = document.getElementById("semester").value; state.form.semester = v; userSays(v); askDay(); }
-function askDay(){
-  addMsg("באיזה יום בשבוע?");
-  setPanel(`<label>יום</label><select id="day">${DAYS.map(d=>`<option>${d}</option>`).join("")}</select>
-  <div class="actions"><button class="primary" type="button" onclick="saveDay()">המשך</button></div>`);
-}
-function saveDay(){ const v = document.getElementById("day").value; state.form.day = v; userSays(v); askHours(); }
-function askHours(){
-  addMsg("באילו שעות נדרשת שעת הקבלה?");
-  setPanel(`<div class="row">
-    <div><label>שעת התחלה</label><select id="start">${HOURS.map(h=>`<option>${h}</option>`).join("")}</select></div>
-    <div><label>שעת סיום</label><select id="end">${HOURS.map(h=>`<option>${h}</option>`).join("")}</select></div>
+
+function askKind(){
+  setStep(1);
+  addMsg("איזה סוג שיבוץ נדרש?");
+  setPanel(`<div class="choices">
+    <button class="choice" type="button" onclick="chooseKind('recurring')">
+      <span class="ic">🗓️</span><b>שעת קבלה קבועה</b>
+      <small>אותו יום ושעה בכל שבוע — לסמסטר א׳, ב׳ או לכל השנה.</small>
+    </button>
+    <button class="choice once" type="button" onclick="chooseKind('once')">
+      <span class="ic">📍</span><b>שימוש חד-פעמי</b>
+      <small>חדר לתאריך מסוים בלבד — פגישה, מבחן, שעת קבלה נוספת.</small>
+    </button>
   </div>
-  <div class="actions"><button class="primary" type="button" onclick="saveHours()">המשך</button></div>`);
+  <div class="actions">${backBtn("askName")}</div>`);
+}
+function chooseKind(k){
+  state.form.kind = k;
+  userSays(k === "once" ? "שימוש חד-פעמי" : "שעת קבלה קבועה");
+  if(k === "once") askDate(); else askSemester();
+}
+
+function askSemester(){
+  setStep(2);
+  addMsg("באיזה סמסטר מתקיימת שעת הקבלה?");
+  setPanel(`<label>סמסטר</label><div class="chips">${SEMESTERS.map(s=>`<button class="chip" type="button" onclick="saveSemester('${s}')">${s === "שנתי" ? "שנתי (כל השנה)" : "סמסטר " + s}</button>`).join("")}</div>
+  <div class="actions">${backBtn("askKind")}</div>`);
+}
+function saveSemester(v){ state.form.semester = v; userSays(v === "שנתי" ? "שנתי" : "סמסטר " + v); askDay(); }
+function askDay(){
+  setStep(2);
+  addMsg("באיזה יום בשבוע?");
+  setPanel(`<label>יום</label><div class="chips">${DAYS.map(d=>`<button class="chip" type="button" onclick="saveDay('${d}')">${d}</button>`).join("")}</div>
+  <div class="actions">${backBtn("askSemester")}</div>`);
+}
+function saveDay(v){ state.form.day = v; userSays("יום " + v); askHours(); }
+
+function askDate(){
+  setStep(2);
+  addMsg("לאיזה תאריך דרוש החדר?");
+  const min = todayISO();
+  const quick = [];
+  const d = new Date();
+  while(quick.length < 5){
+    const iso = isoOf(d);
+    if(d.getDay() <= 4) quick.push(iso);
+    d.setDate(d.getDate()+1);
+  }
+  setPanel(`<label for="onceDate">תאריך</label>
+  <input type="date" id="onceDate" min="${min}" value="${esc(state.form.date || "")}" oninput="previewDate()" onkeydown="if(event.key==='Enter')saveDate()">
+  <div class="chips" style="margin-top:10px">${quick.map(q=>`<button class="chip small" type="button" onclick="document.getElementById('onceDate').value='${q}';previewDate()">${weekdayOf(q)} ${fmtDate(q).slice(0,5)}</button>`).join("")}</div>
+  <div id="dateInfo" class="dateInfo hidden"></div>
+  <div class="actions">${backBtn("askKind")}<button class="primary" type="button" onclick="saveDate()">המשך</button></div>`);
+  previewDate();
+}
+function dateProblem(iso){
+  if(!iso) return "נא לבחור תאריך";
+  if(iso < todayISO()) return "התאריך כבר עבר";
+  const dow = dateFromISO(iso).getDay();
+  if(dow > 4) return `יום ${WEEKDAYS_ALL[dow]} — אין שיבוץ חדרים בסופי שבוע`;
+  return "";
+}
+function previewDate(){
+  const iso = document.getElementById("onceDate").value;
+  const box = document.getElementById("dateInfo");
+  if(!iso){ box.classList.add("hidden"); return; }
+  const p = dateProblem(iso);
+  box.classList.remove("hidden","ok","bad");
+  box.classList.add(p ? "bad" : "ok");
+  box.textContent = p || `יום ${weekdayOf(iso)}, ${fmtDate(iso)} · ${periodText(iso)}`;
+}
+function saveDate(){
+  const iso = document.getElementById("onceDate").value;
+  const p = dateProblem(iso);
+  if(p) return toast(p, "err");
+  state.form.date = iso;
+  state.form.day = weekdayOf(iso);
+  state.form.semester = onceSemester(iso);
+  userSays(`יום ${state.form.day}, ${fmtDate(iso)}`);
+  askHours();
+}
+
+function askHours(){
+  setStep(3);
+  addMsg("באילו שעות?");
+  const back = state.form.kind === "once" ? "askDate" : "askDay";
+  const s0 = state.form.start || "10:00", e0 = state.form.end || "11:00";
+  setPanel(`<div class="row">
+    <div><label for="start">שעת התחלה</label><select id="start" onchange="syncEndOptions()">${HOURS.slice(0,-1).map(h=>`<option ${h===s0?"selected":""}>${h}</option>`).join("")}</select></div>
+    <div><label for="end">שעת סיום</label><select id="end"></select></div>
+  </div>
+  <div class="chips" style="margin-top:10px">
+    <span class="small" style="align-self:center">משך:</span>
+    ${[[30,"חצי שעה"],[60,"שעה"],[90,"שעה וחצי"],[120,"שעתיים"]].map(([m,l])=>`<button class="chip small" type="button" onclick="setDuration(${m})">${l}</button>`).join("")}
+  </div>
+  <div class="actions">${backBtn(back)}<button class="primary" type="button" onclick="saveHours()">המשך</button></div>`);
+  syncEndOptions(e0);
+}
+function minToTime(m){ return String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"); }
+function syncEndOptions(preferred){
+  const start = document.getElementById("start").value;
+  const endSel = document.getElementById("end");
+  const prev = preferred || endSel.value;
+  const opts = HOURS.filter(h => timeToMin(h) > timeToMin(start));
+  let pick = opts.includes(prev) ? prev : minToTime(Math.min(timeToMin(start)+60, timeToMin(DAY_END)));
+  endSel.innerHTML = opts.map(h=>`<option ${h===pick?"selected":""}>${h}</option>`).join("");
+}
+function setDuration(m){
+  const start = document.getElementById("start").value;
+  const end = timeToMin(start) + m;
+  if(end > timeToMin(DAY_END)) return toast("המשך חורג מ־" + DAY_END, "err");
+  syncEndOptions(minToTime(end));
 }
 function saveHours(){
   const start = document.getElementById("start").value;
   const end = document.getElementById("end").value;
-  if(timeToMin(end) <= timeToMin(start)) return alert("שעת הסיום חייבת להיות אחרי שעת ההתחלה");
-  state.form.start=start; state.form.end=end; userSays(`${start}–${end}`); askRoomNeed();
+  if(timeToMin(end) <= timeToMin(start)) return toast("שעת הסיום חייבת להיות אחרי שעת ההתחלה", "err");
+  if(state.form.kind === "once" && state.form.date === todayISO()){
+    const now = new Date(); const nowMin = now.getHours()*60 + now.getMinutes();
+    if(timeToMin(end) <= nowMin) return toast("השעות שנבחרו להיום כבר עברו", "err");
+  }
+  state.form.start = start; state.form.end = end; userSays(`${start}–${end}`); askRoomNeed();
 }
 function askRoomNeed(){
+  setStep(4);
   addMsg("האם נדרש חדר יחיד, או שאפשר חדר עם כמה עמדות?");
-  setPanel(`<label>העדפת חדר</label><select id="roomNeed">
-    <option value="single">צריך/ה חדר יחיד</option>
-    <option value="shared">אפשר חדר עם כמה עמדות</option>
-    <option value="any">אין העדפה</option>
-  </select>
-  <div class="actions"><button class="primary" type="button" id="findBtn" onclick="findOptions()">מצא חדרים פנויים</button></div>`);
+  setPanel(`<div class="choices">
+    <button class="choice" type="button" onclick="findOptions('single', this)"><span class="ic">🚪</span><b>חדר יחיד</b><small>רק אני בחדר</small></button>
+    <button class="choice" type="button" onclick="findOptions('shared', this)"><span class="ic">👥</span><b>אפשר כמה עמדות</b><small>חדר משותף מתאים</small></button>
+    <button class="choice" type="button" onclick="findOptions('any', this)"><span class="ic">✨</span><b>אין העדפה</b><small>הצג את כל הפנויים</small></button>
+  </div>
+  <div class="actions">${backBtn("askHours")}</div>`);
 }
 
 /* ---------- availability ---------- */
 function timeToMin(t){ const [h,m]=String(t).split(":").map(Number); return (h||0)*60+(m||0); }
 function overlap(aStart,aEnd,bStart,bEnd){ return timeToMin(aStart) < timeToMin(bEnd) && timeToMin(bStart) < timeToMin(aEnd); }
-function semesterClash(a, b){
-  // "שנתי" (annual) collides with both semesters
-  return a === b || a === "שנתי" || b === "שנתי";
+function clashes(b, f){
+  return b.day === f.day && periodClash(b.semester, f.semester) && overlap(b.start, b.end, f.start, f.end);
 }
 function roomCapacityUsed(roomId, f){
-  return bookings().filter(b =>
-    b.roomId === roomId &&
-    b.day === f.day &&
-    semesterClash(b.semester, f.semester) &&
-    overlap(b.start, b.end, f.start, f.end)
-  ).length;
+  return bookings().filter(b => b.roomId === roomId && clashes(b, f)).length;
 }
 function roomAllowed(room, need){
   if(need==="single") return room.type==="single";
-  if(need==="shared") return room.type==="shared" || room.type==="single";
   return true;
 }
 function computeOptions(need){
@@ -632,207 +998,301 @@ function computeOptions(need){
     .filter(x => x.used < x.room.stations)
     .sort((a,b)=> (a.room.type==="single" ? 0 : 1) - (b.room.type==="single" ? 0 : 1));
 }
-async function findOptions(){
-  const btn = document.getElementById("findBtn");
-  if(btn){ btn.disabled = true; btn.textContent = "בודק זמינות..."; }
-  // Refresh from the sheet first so availability reflects the latest bookings.
+function noOptionsPanel(){
+  const dateBtn = state.form.kind === "once"
+    ? `<button class="secondary" type="button" onclick="askDate()">שינוי תאריך</button>`
+    : `<button class="secondary" type="button" onclick="askDay()">שינוי יום</button>`;
+  setPanel(`<div class="actions">
+    ${dateBtn}
+    <button class="secondary" type="button" onclick="askHours()">שינוי שעות</button>
+    <button class="secondary" type="button" onclick="askRoomNeed()">שינוי סוג חדר</button>
+    <button class="ghost" type="button" onclick="resetBot()">התחלה מחדש</button>
+  </div>`);
+}
+async function findOptions(need, btn){
+  document.querySelectorAll("#panel button").forEach(b => b.disabled = true);
+  if(btn) btn.querySelector("small").textContent = "בודק זמינות...";
   if(apiUrl()) await loadRemoteData();
-  const need = document.getElementById("roomNeed").value;
   state.form.roomNeed = need;
-  userSays(need==="single" ? "צריך/ה חדר יחיד" : need==="shared" ? "אפשר חדר עם כמה עמדות" : "אין העדפה");
-  const options = computeOptions(need);
-  state.options = options;
-  if(!options.length){
-    addMsg("לא נמצאו חדרים פנויים לפי הבחירה. אפשר לשנות יום/שעה/סוג חדר ולבדוק שוב.");
-    setPanel(`<div class="actions">
-      <button class="secondary" type="button" onclick="askDay()">שינוי יום</button>
-      <button class="secondary" type="button" onclick="askHours()">שינוי שעות</button>
-      <button class="secondary" type="button" onclick="askRoomNeed()">שינוי סוג חדר</button>
-      <button class="ghost" type="button" onclick="resetBot()">התחלה מחדש</button>
-    </div>`);
+  userSays(need==="single" ? "חדר יחיד" : need==="shared" ? "אפשר כמה עמדות" : "אין העדפה");
+  state.options = computeOptions(need);
+  if(!state.options.length){
+    addMsg("לא נמצאו חדרים פנויים לפי הבחירה. אפשר לשנות מועד, שעות או סוג חדר.");
+    noOptionsPanel();
     return;
   }
-  addMsg(`נמצאו ${options.length} אפשרויות פנויות. בחר/י חדר לשיבוץ:`);
+  addMsg(`נמצאו ${state.options.length} חדרים פנויים. בחרו חדר:`);
   renderOptions();
 }
 function renderOptions(){
+  const f = state.form;
+  const summary = `<div class="summaryBar">
+    <span class="pill ${f.kind==="once"?"once":"rec"}">${f.kind==="once"?"חד-פעמי":"קבוע"}</span>
+    <span class="pill">${esc(whenText(f))}</span>
+    <span class="pill">${esc(f.start)}–${esc(f.end)}</span>
+  </div>`;
   const html = state.options.map((x,i)=>`
     <div class="opt">
-      <h3>חדר ${esc(x.room.name)}</h3>
-      <span class="pill">${x.room.type==="single"?"חדר יחיד":"כמה עמדות"}</span>
-      <span class="pill free">${x.room.stations-x.used} עמדות פנויות</span>
-      <span class="pill">${esc(state.form.day)}, ${esc(state.form.start)}–${esc(state.form.end)}</span>
-      <div class="actions"><button class="primary" type="button" onclick="book(${i}, this)">בחר/י ושבץ/י</button></div>
+      <h4>חדר ${esc(x.room.name)}</h4>
+      <div class="pills">
+        <span class="pill"><i class="tdot ${x.room.type}"></i> ${x.room.type==="single"?"חדר יחיד":"כמה עמדות"}</span>
+        <span class="pill free">${x.room.stations-x.used} מתוך ${x.room.stations} פנויות</span>
+      </div>
+      <div class="actions"><button class="primary" type="button" onclick="book(${i}, this)">שיבוץ לחדר זה</button></div>
     </div>`).join("");
-  setPanel(html + `<div class="actions"><button class="ghost" type="button" onclick="askRoomNeed()">בדיקה אחרת</button></div>`);
+  setPanel(summary + `<div class="opts">${html}</div><div class="actions">${backBtn("askRoomNeed")}</div>`);
 }
 
-/* ---------- booking ----------
-   Fixes:
-   1. Double-click / double-booking guard.
-   2. Re-checks availability against fresh sheet data right before committing,
-      so two teachers can't grab the same slot based on stale options. */
+/* ---------- booking ---------- */
 let bookingInProgress = false;
 async function book(i, btnEl){
   if(bookingInProgress) return;
   bookingInProgress = true;
-  const panelButtons = document.querySelectorAll("#panel button");
-  panelButtons.forEach(b => b.disabled = true);
+  document.querySelectorAll("#panel button").forEach(b => b.disabled = true);
   if(btnEl) btnEl.textContent = "משבץ...";
-
   try{
     const chosen = state.options[i].room;
-
-    // Final availability check against the latest sheet data
     if(apiUrl()) await loadRemoteData();
     const used = roomCapacityUsed(chosen.id, state.form);
     const freshRoom = rooms().find(r => r.id === chosen.id) || chosen;
     if(!freshRoom.active || used >= freshRoom.stations){
-      addMsg(`מצטערים — חדר ${chosen.name} נתפס הרגע על ידי מורה אחר/ת. אלו האפשרויות המעודכנות:`);
+      addMsg(`מצטערים — חדר ${chosen.name} נתפס הרגע. אלו האפשרויות המעודכנות:`);
       state.options = computeOptions(state.form.roomNeed || "any");
-      if(state.options.length) renderOptions();
-      else setPanel(`<div class="actions">
-        <button class="secondary" type="button" onclick="askDay()">שינוי יום</button>
-        <button class="secondary" type="button" onclick="askHours()">שינוי שעות</button>
-        <button class="ghost" type="button" onclick="resetBot()">התחלה מחדש</button>
-      </div>`);
+      if(state.options.length) renderOptions(); else noOptionsPanel();
       return;
     }
-
+    const f = state.form;
     const record = {
       id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2,8),
       createdAt: new Date().toISOString(),
-      teacherName: state.form.name,
-      semester: state.form.semester,
-      day: state.form.day,
-      start: state.form.start,
-      end: state.form.end,
+      teacherName: f.name,
+      semester: f.semester,
+      day: f.day,
+      start: f.start,
+      end: f.end,
       roomId: freshRoom.id,
       roomName: freshRoom.name,
+      kind: f.kind === "once" ? "once" : "recurring",
+      date: f.kind === "once" ? f.date : "",
       syncStatus: apiUrl() ? "pending" : "local"
     };
+    const arr = bookings(); arr.push(record); saveLocalBookings(arr);
+    refreshViews();
 
-    // Show immediately, save to the sheet in the background
-    const arr = bookings();
-    arr.push(record);
-    saveLocalBookings(arr);
-    if(!document.getElementById('bookingsBox').classList.contains('hidden')) renderBookingsTable();
-
-    userSays(`בחרתי חדר ${freshRoom.name}`);
+    userSays(`חדר ${freshRoom.name}`);
     addSuccessMsg(record, freshRoom);
+    setStep(5);
     setPanel(`<div class="actions">
-      <button class="primary" type="button" onclick="resetBot()">שיבוץ נוסף / בדיקת זמינות</button>
-      <button class="secondary" type="button" onclick="startChange()">שינוי שיבוץ קיים</button>
+      <button class="primary" type="button" onclick="resetBot()">שיבוץ נוסף</button>
+      <button class="secondary" type="button" onclick="startChange()">ביטול / שינוי שיבוץ קיים</button>
     </div>`);
 
     if(apiUrl()){
-      syncMsg("השיבוץ מוצג במערכת ונשמר כעת ב־Google Sheets...", "busy");
+      syncMsg("השיבוץ נשמר כעת ב־Google Sheets...", "busy");
       try{
         await saveBookingToRemote(record);
         markBookingStatus(record.id, "synced");
         syncMsg("השיבוץ נשמר ב־Google Sheets.", "ok");
       }catch(e){
         markBookingStatus(record.id, "error");
-        syncMsg("השיבוץ מוצג במערכת אך טרם נשמר בגיליון: " + e.message, "err");
-        addMsg("שימו לב: השמירה לגיליון נכשלה. ניתן ללחוץ על 'נסה שוב' בטבלת השיבוצים כדי לשמור שוב.");
+        syncMsg("השיבוץ מוצג אך טרם נשמר בגיליון: " + e.message, "err");
+        addMsg("שימו לב: השמירה לגיליון נכשלה. אפשר ללחוץ 'נסה שוב' בלשונית 'שיבוצים קיימים'.");
       }
-      if(!document.getElementById('bookingsBox').classList.contains('hidden')) renderBookingsTable();
+      renderBookingsTable();
     }
-  }finally{
-    bookingInProgress = false;
-  }
+  }finally{ bookingInProgress = false; }
 }
-function markBookingStatus(id, status){
-  saveLocalBookings(bookings().map(b => b.id === id ? {...b, syncStatus: status} : b));
-}
+function markBookingStatus(id, status){ saveLocalBookings(bookings().map(b => b.id === id ? {...b, syncStatus: status} : b)); }
 async function retrySync(id){
   const b = bookings().find(x => x.id === id);
   if(!b) return;
   syncMsg("מנסה לשמור שוב בגיליון...", "busy");
-  try{
-    await saveBookingToRemote(b);
-    markBookingStatus(id, "synced");
-    syncMsg("השיבוץ נשמר ב־Google Sheets.", "ok");
-  }catch(e){
-    syncMsg("השמירה נכשלה שוב: " + e.message, "err");
-  }
+  try{ await saveBookingToRemote(b); markBookingStatus(id, "synced"); syncMsg("השיבוץ נשמר ב־Google Sheets.", "ok"); }
+  catch(e){ syncMsg("השמירה נכשלה שוב: " + e.message, "err"); }
   renderBookingsTable();
 }
 
 /* ---------- change / delete ---------- */
 function startChange(){
-  addMsg("כדי לשנות שיבוץ קיים, הזן/י שם מלא ואציג שיבוצים קיימים למחיקה או שיבוץ מחדש.");
-  setPanel(`<label>שם מלא לחיפוש</label><input id="findName" placeholder="שם מלא" onkeydown="if(event.key==='Enter')findExisting()">
-  <div class="actions"><button class="primary" type="button" onclick="findExisting()">חיפוש שיבוצים</button></div>`);
+  setStep(0);
+  addMsg("כדי לבטל או לשנות שיבוץ, הזינו שם מלא ואציג את השיבוצים הקיימים.");
+  setPanel(`<label for="findName">שם מלא לחיפוש</label><input id="findName" placeholder="שם מלא" value="${esc(state.form.name)}" onkeydown="if(event.key==='Enter')findExisting()">
+  <div class="actions"><button class="primary" type="button" onclick="findExisting()">חיפוש שיבוצים</button><button class="ghost" type="button" onclick="resetBot()">שיבוץ חדש</button></div>`);
+  document.getElementById("findName").focus();
 }
 async function findExisting(){
   const name = document.getElementById("findName").value.trim();
-  if(!name) return alert("נא להזין שם לחיפוש");
-  // Refresh first so the search also finds bookings made from other devices
+  if(!name) return toast("נא להזין שם לחיפוש", "err");
   if(apiUrl()) await loadRemoteData();
-  const arr = bookings().filter(b => b.teacherName.includes(name));
-  if(!arr.length){ addMsg("לא נמצאו שיבוצים בשם זה."); return; }
+  const arr = bookings().filter(b => b.teacherName.includes(name) && !isPastOnce(b));
+  if(!arr.length){ addMsg("לא נמצאו שיבוצים פעילים בשם זה."); return; }
   const html = arr.map(b=>`<div class="opt">
-    <h3>${esc(b.teacherName)}</h3>
-    <span class="pill">חדר ${esc(b.roomName)}</span><span class="pill">${esc(b.semester)}</span><span class="pill">${esc(b.day)}, ${esc(b.start)}–${esc(b.end)}</span>
-    <div class="actions"><button class="danger" type="button" onclick="deleteBooking('${esc(b.id)}')">מחק/י שיבוץ זה</button></div>
+    <h4>חדר ${esc(b.roomName)}</h4>
+    <div class="pills">
+      <span class="pill ${isOnce(b)?"once":"rec"}">${esc(periodLabel(b))}</span>
+      <span class="pill">יום ${esc(b.day)}, ${esc(b.start)}–${esc(b.end)}</span>
+    </div>
+    <div class="small">${esc(b.teacherName)}</div>
+    <div class="actions"><button class="danger" type="button" onclick="deleteBooking('${esc(b.id)}')">ביטול שיבוץ זה</button></div>
   </div>`).join("");
-  setPanel(html + `<div class="actions"><button class="primary" type="button" onclick="resetBot()">בצע/י שיבוץ חדש</button></div>`);
+  setPanel(`<div class="opts">${html}</div><div class="actions"><button class="primary" type="button" onclick="resetBot()">שיבוץ חדש</button></div>`);
 }
 async function deleteBooking(id){
+  if(!confirm("לבטל את השיבוץ?")) return;
   try{
     if(apiUrl()) await deleteBookingRemote(id);
     saveLocalBookings(bookings().filter(b=>b.id!==id));
     syncMsg(apiUrl() ? "השיבוץ נמחק מ־Google Sheets." : "השיבוץ נמחק.", "ok");
     if(apiUrl()) await loadRemoteData();
   }catch(e){
-    syncMsg("לא ניתן היה למחוק מהגיליון. הנתונים לא עודכנו: " + e.message, "err");
-    alert("לא ניתן היה למחוק את השיבוץ מ־Google Sheets. נסה/י שוב.");
+    syncMsg("לא ניתן היה למחוק מהגיליון: " + e.message, "err");
+    toast("לא ניתן היה לבטל את השיבוץ. נסו שוב.", "err");
     return;
   }
-  if(!document.getElementById('bookingsBox').classList.contains('hidden')) renderBookingsTable();
-  addMsg("השיבוץ נמחק. ניתן לבצע שיבוץ חדש או לבדוק זמינות אחרת.");
+  refreshViews();
+  toast("השיבוץ בוטל", "ok");
+  addMsg("השיבוץ בוטל. אפשר לבצע שיבוץ חדש.");
   setPanel(`<div class="actions"><button class="primary" type="button" onclick="resetBot()">שיבוץ חדש</button><button class="secondary" type="button" onclick="startChange()">חיפוש נוסף</button></div>`);
 }
 
-/* ---------- bookings table ---------- */
+/* ---------- side panel ---------- */
+function showSideTab(t){
+  document.getElementById("sideRooms").classList.toggle("hidden", t !== "rooms");
+  document.getElementById("sideBookings").classList.toggle("hidden", t !== "bookings");
+  document.getElementById("tabRooms").setAttribute("aria-selected", t === "rooms");
+  document.getElementById("tabBookings").setAttribute("aria-selected", t === "bookings");
+  if(t === "bookings") renderBookingsTable();
+}
+function renderRooms(){
+  const active = activeRooms();
+  document.getElementById("roomsList").innerHTML = active.length ? active.map(r => `
+    <div class="roomCard">
+      <div class="nm">${esc(r.name)}</div>
+      <div class="meta"><i class="tdot ${r.type}"></i>${r.type==="single" ? "חדר יחיד" : `${r.stations} עמדות`}</div>
+    </div>`).join("") : `<div class="emptyState">אין חדרים פעילים לשיבוץ</div>`;
+}
 function syncBadge(b){
   if(!apiUrl() || b.syncStatus === "local") return `<span class="badge local">מקומי</span>`;
   if(b.syncStatus === "pending") return `<span class="badge pending">נשמר...</span>`;
   if(b.syncStatus === "error") return `<span class="badge error">שגיאת שמירה</span><br><button class="secondary retryBtn" type="button" onclick="retrySync('${esc(b.id)}')">נסה שוב</button>`;
   return `<span class="badge synced">נשמר</span>`;
 }
+function sortKey(b){
+  const d = onceDate(b.semester);
+  const dayIdx = DAYS.indexOf(b.day);
+  return d ? "1|" + d + "|" + b.start : "0|" + b.semester + "|" + dayIdx + "|" + b.start;
+}
 function renderBookingsTable(){
   const box = document.getElementById("bookingsBox");
-  const arr = bookings().slice().sort((a,b) => (a.semester + a.day + a.roomName + a.start).localeCompare(b.semester + b.day + b.roomName + b.start, "he"));
-  box.classList.remove("hidden");
-  if(!arr.length){ box.innerHTML = `<div class="emptyState">עדיין אין שיבוצים קיימים במערכת.</div>`; return; }
-  const rows = arr.map(b => `<tr><td>${esc(b.roomName)}</td><td>${esc(b.teacherName)}</td><td>${esc(b.semester)}</td><td>${esc(b.day)}</td><td>${esc(b.start)}–${esc(b.end)}</td><td>${syncBadge(b)}</td></tr>`).join("");
-  box.innerHTML = `<table><tr><th>חדר</th><th>מורה</th><th>סמסטר</th><th>יום</th><th>שעות</th><th>סטטוס</th></tr>${rows}</table>`;
+  if(!box) return;
+  const q = (document.getElementById("bkSearch").value || "").trim();
+  const kind = document.getElementById("bkKind").value;
+  const all = bookings();
+  const arr = all
+    .filter(b => kind === "all" || (kind === "once" ? isOnce(b) : !isOnce(b)))
+    .filter(b => !q || b.teacherName.includes(q) || b.roomName.includes(q))
+    .sort((a,b) => sortKey(a).localeCompare(sortKey(b), "he"));
+  document.getElementById("bkCount").textContent = `מוצגים ${arr.length} מתוך ${all.length} שיבוצים`;
+  if(!arr.length){ box.innerHTML = `<div class="emptyState">${all.length ? "אין תוצאות לסינון" : "עדיין אין שיבוצים במערכת"}</div>`; return; }
+  const rows = arr.map(b => {
+    const past = isPastOnce(b);
+    return `<tr class="${past?"past":""}">
+      <td><b>${esc(b.roomName)}</b></td>
+      <td>${esc(b.teacherName)}</td>
+      <td><span class="pill ${isOnce(b)?"once":"rec"}">${esc(periodLabel(b))}</span><div class="small">יום ${esc(b.day)}</div></td>
+      <td style="white-space:nowrap">${esc(b.start)}–${esc(b.end)}</td>
+      <td>${past ? `<span class="badge past">עבר</span>` : syncBadge(b)}</td>
+    </tr>`;
+  }).join("");
+  box.innerHTML = `<table><thead><tr><th>חדר</th><th>מורה</th><th>מועד</th><th>שעות</th><th>סטטוס</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
-function hideBookingsTable(){ const box = document.getElementById("bookingsBox"); box.classList.add("hidden"); box.innerHTML = ""; }
+
+/* ---------- occupancy board ---------- */
+function setBoardToday(silent){
+  const d = new Date();
+  while(d.getDay() > 4) d.setDate(d.getDate()+1);   // skip to next weekday
+  document.getElementById("boardDate").value = isoOf(d);
+  if(!silent) renderBoard();
+}
+function shiftBoard(dir){
+  const el = document.getElementById("boardDate");
+  const d = el.value ? dateFromISO(el.value) : new Date();
+  do{ d.setDate(d.getDate()+dir); }while(d.getDay() > 4);
+  el.value = isoOf(d);
+  renderBoard();
+}
+function renderBoard(){
+  const iso = document.getElementById("boardDate").value;
+  const sem = document.getElementById("boardSem").value;
+  const inner = document.getElementById("boardInner");
+  const stats = document.getElementById("boardStats");
+  if(!iso){ inner.innerHTML = `<div class="boardEmpty">בחרו תאריך</div>`; stats.innerHTML = ""; return; }
+  const day = weekdayOf(iso);
+  if(!DAYS.includes(day)){ inner.innerHTML = `<div class="boardEmpty">יום ${day} — אין שיבוץ חדרים</div>`; stats.innerHTML = ""; return; }
+
+  const visible = bookings().filter(b => {
+    if(b.day !== day) return false;
+    const d = onceDate(b.semester);
+    if(d) return d === iso;
+    if(sem === "auto") return recurringOnDate(b.semester, iso);
+    return sem === "all" || b.semester === sem || b.semester === "שנתי";
+  });
+  const roomsShown = activeRooms();
+  const t0 = timeToMin(DAY_START), span = timeToMin(DAY_END) - t0;
+  const pos = m => ((m - t0) / span * 100);
+
+  let scale = "";
+  for(let h=8; h<=18; h+=1){ scale += `<span style="right:${pos(h*60)}%">${String(h).padStart(2,"0")}:00</span>`; }
+
+  const LANE_H = 38;
+  const rowsHtml = roomsShown.map(r => {
+    const list = visible.filter(b => b.roomId === r.id).sort((a,b)=>timeToMin(a.start)-timeToMin(b.start));
+    const laneEnds = [];
+    const blocks = list.map(b => {
+      const s = timeToMin(b.start), e = timeToMin(b.end);
+      let lane = laneEnds.findIndex(end => end <= s);
+      if(lane === -1){ lane = laneEnds.length; laneEnds.push(e); } else laneEnds[lane] = e;
+      const cls = isOnce(b) ? "once" : "";
+      const tip = `${b.teacherName} · ${b.start}–${b.end} · ${periodLabel(b)}`;
+      return `<div class="blk ${cls}" title="${esc(tip)}" style="right:${pos(Math.max(s,t0))}%;width:calc(${pos(Math.min(e,t0+span)) - pos(Math.max(s,t0))}% - 3px);top:${4 + lane*LANE_H}px;height:${LANE_H-6}px">${esc(b.teacherName)}<small>${esc(b.start)}–${esc(b.end)}</small></div>`;
+    }).join("");
+    const lanes = Math.max(1, laneEnds.length);
+    return `<div class="bRow">
+      <div class="bRoom">${esc(r.name)}<small><i class="tdot ${r.type}"></i>${r.type==="single"?"יחיד":r.stations+" עמדות"}</small></div>
+      <div class="bTrack" style="height:${lanes*LANE_H + 2}px">${blocks}</div>
+    </div>`;
+  }).join("");
+
+  inner.innerHTML = `<div class="bScale">${scale}</div>` + (rowsHtml || `<div class="boardEmpty">אין חדרים פעילים</div>`);
+  const busyRooms = new Set(visible.filter(b => roomsShown.some(r => r.id === b.roomId)).map(b => b.roomId)).size;
+  stats.innerHTML = `<span class="pill rec">יום ${esc(day)}, ${esc(fmtDate(iso))}</span>
+    <span class="pill">${esc(periodText(iso))}</span>
+    <span class="pill">${visible.length} שיבוצים</span>
+    <span class="pill free">${roomsShown.length - busyRooms} חדרים פנויים כל היום</span>`;
+}
 
 /* ---------- Admin ---------- */
 function openAdmin(){
   document.getElementById("adminModal").classList.remove("hidden");
   const apiInput = document.getElementById("apiUrlInput");
   if(apiInput) apiInput.value = apiUrl();
-  document.getElementById("adminUser").focus();
+  if(!ADMIN_PASS) document.getElementById("adminUser").focus();
 }
 function closeAdmin(){ document.getElementById("adminModal").classList.add("hidden"); }
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeAdmin(); });
 let ADMIN_PASS = "";
 async function adminLogin(){
   const p = document.getElementById("adminPass").value.trim();
   const btn = document.getElementById("adminLoginBtn");
   if(btn){ btn.disabled = true; btn.textContent = "בודק..."; }
   try{
-    await api("login", {adminPass: p});        // האימות מתבצע בשרת (Apps Script)
-    ADMIN_PASS = p;                            // נשמר בזיכרון בלבד, לא בקוד
+    await api("login", {adminPass: p});
+    ADMIN_PASS = p;
     document.getElementById("adminLogin").classList.add("hidden");
     document.getElementById("adminPanel").classList.remove("hidden");
     renderAdminRooms();
   }catch(e){
-    alert("סיסמה שגויה או אין חיבור לגיליון");
+    toast("סיסמה שגויה או אין חיבור לגיליון", "err");
   }finally{
     if(btn){ btn.disabled = false; btn.textContent = "כניסה לניהול"; }
   }
@@ -858,11 +1318,9 @@ async function changeAdminPassword(){
   if(p1 === cur)      return show("הסיסמה החדשה זהה לנוכחית.", false);
   btn.disabled = true; btn.textContent = "מחליף...";
   try{
-    await api("changePassword", {adminPass: cur, newPass: p1});  // השרת מאמת את הנוכחית ומעדכן
-    ADMIN_PASS = p1;                                             // ממשיכים מחוברים עם החדשה
-    document.getElementById("curPass").value = "";
-    document.getElementById("newPass1").value = "";
-    document.getElementById("newPass2").value = "";
+    await api("changePassword", {adminPass: cur, newPass: p1});
+    ADMIN_PASS = p1;
+    ["curPass","newPass1","newPass2"].forEach(id => document.getElementById(id).value = "");
     show("הסיסמה הוחלפה בהצלחה.", true);
   }catch(e){
     show("החלפת הסיסמה נכשלה: " + (e.message || "ודא/י שהסיסמה הנוכחית נכונה ושהשרת עודכן."), false);
@@ -870,7 +1328,7 @@ async function changeAdminPassword(){
     btn.disabled = false; btn.textContent = "החלף סיסמה";
   }
 }
-let reassignAlerts = [];   // שיבוצים שלא נמצא להם חדר חלופי בעת כיבוי חדר
+let reassignAlerts = [];
 function clearReassignAlerts(){ reassignAlerts = []; renderAdminRooms(); }
 function renderAdminRooms(){
   const box = document.getElementById("adminRoomsBox");
@@ -879,7 +1337,7 @@ function renderAdminRooms(){
   if(reassignAlerts.length){
     alertHtml = `<div class="reassignAlert">
       <b>⚠ שיבוצים שלא נמצא להם חדר חלופי (${reassignAlerts.length}) — נדרש טיפול ידני:</b>
-      <ul>${reassignAlerts.map(a=>`<li>${esc(a.teacherName)} — ${esc(a.semester)}, ${esc(a.day)} ${esc(a.start)}–${esc(a.end)} (נשאר בחדר ${esc(a.roomName)})</li>`).join("")}</ul>
+      <ul>${reassignAlerts.map(a=>`<li>${esc(a.teacherName)} — ${esc(periodLabel(a))}, ${esc(a.day)} ${esc(a.start)}–${esc(a.end)} (נשאר בחדר ${esc(a.roomName)})</li>`).join("")}</ul>
       <button class="ghost" type="button" onclick="clearReassignAlerts()">הבנתי, הסתר</button>
     </div>`;
   }
@@ -887,7 +1345,7 @@ function renderAdminRooms(){
   const orphans = orphanRoomIds();
   if(orphans.length){
     orphanHtml = `<div class="reassignAlert">
-      <b>יש שיבוצים בחדרים שאינם ברשימה (${orphans.join(", ")}):</b>
+      <b>יש שיבוצים בחדרים שאינם ברשימה (${esc(orphans.join(", "))}):</b>
       <div style="margin-top:8px">אפשר להעביר אותם אוטומטית לחדרים פנויים אחרים.</div>
       <button class="primary" type="button" style="margin-top:10px" onclick="reassignOrphans()">שבץ מחדש שיבוצים מחדרים שאינם ברשימה</button>
     </div>`;
@@ -898,59 +1356,47 @@ function renderAdminRooms(){
     <td><input type="number" min="1" value="${r.stations}" onchange="updateRoomField(${i}, 'stations', this.value)"></td>
     <td><input value="${esc(r.password || "")}" onchange="updateRoomField(${i}, 'password', this.value)"></td>
     <td class="toggle"><input type="checkbox" ${r.active!==false?"checked":""} onchange="updateRoomField(${i}, 'active', this.checked)"> פעיל</td>
-    <td><button class="danger" type="button" onclick="deleteRoom(${i})">מחיקה</button></td>
+    <td><button class="danger sm" type="button" onclick="deleteRoom(${i})">מחיקה</button></td>
   </tr>`).join("");
-  box.innerHTML = alertHtml + orphanHtml + `<table><tr><th>חדר</th><th>סוג</th><th>עמדות</th><th>מידע כניסה</th><th>פעיל לשנה</th><th></th></tr>${rows}</table>`;
+  box.innerHTML = alertHtml + orphanHtml + `<table><thead><tr><th>חדר</th><th>סוג</th><th>עמדות</th><th>מידע כניסה</th><th>פעיל לשנה</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 async function updateRoomField(index, field, value){
   const arr = rooms();
   if(field === "stations") value = Math.max(1, Number(value || 1));
   if(field === "name"){
     value = value.trim();
-    if(!value) return alert("שם חדר לא יכול להיות ריק");
+    if(!value) return toast("שם חדר לא יכול להיות ריק", "err");
     arr[index].id = value.replace(/\s/g,"");
   }
-
-  // כיבוי חדר שיש בו שיבוצים → ניסיון שיבוץ-מחדש אוטומטי לפני הכיבוי
   if(field === "active" && value === false){
     await deactivateRoomWithReassign(arr[index].id);
-    renderAdminRooms(); // מסנכרן את תיבת הסימון עם המצב בפועל (כולל ביטול)
+    renderAdminRooms();
     return;
   }
-
   arr[index][field] = value;
   saveLocalRooms(arr);
-  renderRooms();
-  renderAdminRooms();
+  refreshViews();
   try{ await saveRoomToRemote(arr[index]); syncMsg("פרטי החדר נשמרו ב־Google Sheets.", "ok"); }
   catch(e){ syncMsg("פרטי החדר נשמרו מקומית בלבד: " + e.message, "err"); }
 }
 
-/* ---------- כיבוי חדר עם שיבוץ-מחדש אוטומטי ----------
-   מנסה להעביר כל שיבוץ בחדר שמכבים לחדר פעיל אחר שפנוי באותו יום/שעה
-   (מעדיף חדר מאותו סוג). מציג סיכום לאישור, ומה שלא נמצא לו חדר — נרשם כהתראה. */
-// ליבה כללית: מעבירה את שיבוצי חדר נתון לחדרים אחרים. עובדת גם על חדר שאינו ברשימה (יתום).
-// opts: { label, preferType, deactivate }
+/* ---------- deactivate room with automatic reassignment ---------- */
 async function reassignFromRoom(roomId, opts){
   opts = opts || {};
   const label = opts.label || String(roomId);
   const preferType = opts.preferType || null;
   const deactivate = !!opts.deactivate;
 
-  if(apiUrl()){ try{ await loadRemoteData(); }catch(e){} } // תכנון על הנתונים העדכניים
+  if(apiUrl()){ try{ await loadRemoteData(); }catch(e){} }
 
   const allRooms = rooms();
   const allBookings = bookings();
-  const affected = allBookings.filter(b => String(b.roomId) === String(roomId));
+  const affected = allBookings.filter(b => String(b.roomId) === String(roomId) && !isPastOnce(b));
   if(!affected.length && !deactivate) return;
 
   const candidates = allRooms.filter(r => r.active !== false && String(r.id) !== String(roomId));
   let working = allBookings.filter(b => String(b.roomId) !== String(roomId)).map(b => ({...b}));
-  const usedIn = (room, f) => working.filter(b =>
-    String(b.roomId) === String(room.id) &&
-    b.day === f.day && semesterClash(b.semester, f.semester) &&
-    overlap(b.start, b.end, f.start, f.end)
-  ).length;
+  const usedIn = (room, f) => working.filter(b => String(b.roomId) === String(room.id) && clashes(b, f)).length;
 
   const moves = [], unplaced = [];
   for(const bk of affected){
@@ -962,40 +1408,35 @@ async function reassignFromRoom(roomId, opts){
         if(preferType){
           const at = a.room.type === preferType ? 0 : 1;
           const bt = b.room.type === preferType ? 0 : 1;
-          if(at !== bt) return at - bt;       // מעדיף אותו סוג
+          if(at !== bt) return at - bt;
         }
-        return b.free - a.free;               // ואז הכי הרבה מקום פנוי
+        return b.free - a.free;
       });
     if(free.length){
       const target = free[0].room;
       moves.push({booking: bk, to: target});
       working.push({...bk, roomId: target.id, roomName: target.name});
-    } else {
-      unplaced.push(bk);
-    }
+    } else unplaced.push(bk);
   }
 
   if(moves.length || unplaced.length){
     let summary = (deactivate ? `כיבוי חדר ${label}:` : `שיבוץ מחדש של שיבוצי חדר ${label}:`) + "\n\n";
     if(moves.length){
       summary += `יועברו ${moves.length} שיבוצים:\n`;
-      summary += moves.map(m => `• ${m.booking.teacherName} — ${m.booking.day} ${m.booking.start}-${m.booking.end} ← חדר ${m.to.name}`).join("\n") + "\n\n";
+      summary += moves.map(m => `• ${m.booking.teacherName} — ${periodLabel(m.booking)}, ${m.booking.day} ${m.booking.start}-${m.booking.end} ← חדר ${m.to.name}`).join("\n") + "\n\n";
     }
     if(unplaced.length){
       summary += `⚠ ללא חדר חלופי (${unplaced.length}) — יישארו כפי שהם ותידרש התייחסות:\n`;
-      summary += unplaced.map(b => `• ${b.teacherName} — ${b.day} ${b.start}-${b.end}`).join("\n") + "\n\n";
+      summary += unplaced.map(b => `• ${b.teacherName} — ${periodLabel(b)}, ${b.day} ${b.start}-${b.end}`).join("\n") + "\n\n";
     }
     summary += "לאשר?";
-    if(!confirm(summary)) return;   // ביטול — לא משנים כלום
-  } else if(!deactivate){
-    return;
-  }
+    if(!confirm(summary)) return;
+  } else if(!deactivate) return;
 
-  // ביצוע: קודם מקומית (עובד גם ללא גיליון), ואז בגיליון add→delete (לא מאבד נתונים)
   const localArr = bookings();
   for(const m of moves){
     const li = localArr.findIndex(b => String(b.id) === String(m.booking.id));
-    if(li !== -1){ localArr[li] = {...localArr[li], roomId: m.to.id, roomName: m.to.name}; }
+    if(li !== -1) localArr[li] = {...localArr[li], roomId: m.to.id, roomName: m.to.name};
   }
   saveLocalBookings(localArr);
 
@@ -1006,7 +1447,9 @@ async function reassignFromRoom(roomId, opts){
         createdAt: m.booking.createdAt || new Date().toISOString(),
         teacherName: m.booking.teacherName, semester: m.booking.semester,
         day: m.booking.day, start: m.booking.start, end: m.booking.end,
-        roomId: m.to.id, roomName: m.to.name
+        roomId: m.to.id, roomName: m.to.name,
+        kind: isOnce(m.booking) ? "once" : "recurring",
+        date: onceDate(m.booking.semester) || ""
       };
       try{ await saveBookingToRemote(newRec); await deleteBookingRemote(m.booking.id); }
       catch(e){ syncMsg("חלק מההעברות לא נשמרו בגיליון: " + e.message, "err"); }
@@ -1019,33 +1462,27 @@ async function reassignFromRoom(roomId, opts){
     if(idx !== -1){ roomsNow[idx].active = false; saveLocalRooms(roomsNow); try{ if(apiUrl()) await saveRoomToRemote(roomsNow[idx]); }catch(e){} }
   }
 
-  if(apiUrl()){ try{ await loadRemoteData(); }catch(e){} } // סנכרון מהגיליון
+  if(apiUrl()){ try{ await loadRemoteData(); }catch(e){} }
 
-  // צבירת התראות (מצטרף לקיימות — חשוב כשמטפלים בכמה חדרים ברצף)
   reassignAlerts = reassignAlerts.concat(
     unplaced.map(b => ({teacherName:b.teacherName, semester:b.semester, day:b.day, start:b.start, end:b.end, roomName: b.roomName || label}))
   );
-
-  renderRooms();
+  refreshViews();
   renderAdminRooms();
-  if(!document.getElementById('bookingsBox').classList.contains('hidden')) renderBookingsTable();
 
   const parts = [];
   if(moves.length) parts.push(`${moves.length} שיבוצים הועברו`);
   if(unplaced.length) parts.push(`${unplaced.length} ללא חלופה (ראה התראה למעלה)`);
   syncMsg((deactivate ? `חדר ${label} כובה. ` : `חדר ${label}: `) + (parts.join(", ") || "לא היו שיבוצים."), unplaced.length ? "err" : "ok");
 }
-
 async function deactivateRoomWithReassign(roomId){
   const r = rooms().find(x => String(x.id) === String(roomId));
   await reassignFromRoom(roomId, { label: r ? r.name : String(roomId), preferType: r ? r.type : null, deactivate: true });
 }
-
-/* ---------- חדרים "יתומים": יש להם שיבוצים אך אינם ברשימת החדרים ---------- */
 function orphanRoomIds(){
   const known = new Set(rooms().map(r => String(r.id)));
   const seen = [];
-  bookings().forEach(b => { const id = String(b.roomId); if(id && !known.has(id) && seen.indexOf(id) === -1) seen.push(id); });
+  bookings().forEach(b => { const id = String(b.roomId); if(id && !known.has(id) && !isPastOnce(b) && seen.indexOf(id) === -1) seen.push(id); });
   return seen;
 }
 async function reassignOrphans(){
@@ -1065,10 +1502,10 @@ async function addRoom(){
   const stations = Math.max(1, Number(document.getElementById("newRoomStations").value || 1));
   const password = document.getElementById("newRoomPassword").value.trim();
   const active = document.getElementById("newRoomActive").value === "true";
-  if(!name) return alert("נא להזין מספר/שם חדר");
+  if(!name) return toast("נא להזין מספר/שם חדר", "err");
   const arr = rooms();
   const id = name.replace(/\s/g,"");
-  if(arr.some(r => r.id === id)) return alert("חדר בשם זה כבר קיים");
+  if(arr.some(r => r.id === id)) return toast("חדר בשם זה כבר קיים", "err");
   const room = {id, name, type, stations, password, active};
   arr.push(room); saveLocalRooms(arr);
   try{ await saveRoomToRemote(room); syncMsg("החדר נוסף ל־Google Sheets.", "ok"); }
@@ -1076,7 +1513,7 @@ async function addRoom(){
   document.getElementById("newRoomName").value = "";
   document.getElementById("newRoomPassword").value = "";
   document.getElementById("newRoomStations").value = "1";
-  renderRooms(); renderAdminRooms();
+  refreshViews(); renderAdminRooms();
 }
 async function deleteRoom(index){
   const arr = rooms();
@@ -1087,25 +1524,41 @@ async function deleteRoom(index){
   arr.splice(index,1); saveLocalRooms(arr);
   try{ await deleteRoomRemote(room.id); syncMsg("החדר נמחק מ־Google Sheets.", "ok"); }
   catch(e){ syncMsg("החדר נמחק מקומית בלבד: " + e.message, "err"); }
-  renderRooms(); renderAdminRooms();
+  refreshViews(); renderAdminRooms();
+}
+async function purgePastOnce(){
+  const past = bookings().filter(isPastOnce);
+  if(!past.length) return toast("אין שיבוצים חד-פעמיים שעברו", "ok");
+  if(!confirm(`למחוק ${past.length} שיבוצים חד-פעמיים שתאריכם עבר?`)) return;
+  const btn = document.getElementById("purgeBtn");
+  btn.disabled = true;
+  let failed = 0;
+  for(const b of past){
+    try{ if(apiUrl()) await deleteBookingRemote(b.id); }
+    catch(e){ failed++; continue; }
+    saveLocalBookings(bookings().filter(x => x.id !== b.id));
+  }
+  btn.disabled = false;
+  if(apiUrl()) await loadRemoteData();
+  refreshViews();
+  toast(failed ? `${failed} שיבוצים לא נמחקו` : "השיבוצים שעברו נמחקו", failed ? "err" : "ok");
 }
 function exportData(){
   const box = document.getElementById("exportBox");
   if(box) box.value = JSON.stringify({rooms: rooms(), bookings: bookings()}, null, 2);
 }
 async function clearBookings(){
-  if(confirm("למחוק את כל השיבוצים?")){
-    try{
-      if(apiUrl()) await clearBookingsRemote();
-      saveLocalBookings([]);
-      syncMsg(apiUrl() ? "כל השיבוצים נמחקו מ־Google Sheets." : "כל השיבוצים נמחקו.", "ok");
-      if(apiUrl()) await loadRemoteData();
-      addMsg("כל השיבוצים נמחקו.");
-      if(!document.getElementById("bookingsBox").classList.contains("hidden")) renderBookingsTable();
-    }catch(e){
-      syncMsg("לא ניתן היה למחוק מהגיליון. הנתונים לא עודכנו: " + e.message, "err");
-      alert("לא ניתן היה למחוק את השיבוצים מ־Google Sheets. נסה/י שוב.");
-    }
+  if(!confirm("למחוק את כל השיבוצים?")) return;
+  try{
+    if(apiUrl()) await clearBookingsRemote();
+    saveLocalBookings([]);
+    syncMsg(apiUrl() ? "כל השיבוצים נמחקו מ־Google Sheets." : "כל השיבוצים נמחקו.", "ok");
+    if(apiUrl()) await loadRemoteData();
+    refreshViews();
+    toast("כל השיבוצים נמחקו", "ok");
+  }catch(e){
+    syncMsg("לא ניתן היה למחוק מהגיליון: " + e.message, "err");
+    toast("לא ניתן היה למחוק את השיבוצים. נסו שוב.", "err");
   }
 }
 init();
