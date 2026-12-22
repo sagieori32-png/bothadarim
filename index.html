@@ -395,18 +395,30 @@
     </div>
 
     <div id="adminLogin" class="loginBox">
-      <div class="row">
-        <div><label>שם משתמש</label><input id="adminUser" placeholder=""></div>
-        <div><label>סיסמה</label><input id="adminPass" type="password" placeholder="" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+      <div id="otpStep1">
+        <label for="adminEmail">כתובת המייל של מנהל/ת המערכת</label>
+        <input id="adminEmail" type="email" dir="ltr" autocomplete="email" placeholder="name@mail.huji.ac.il" onkeydown="if(event.key==='Enter')requestAdminCode()">
+        <div class="actions"><button class="primary" type="button" id="otpSendBtn" onclick="requestAdminCode()">שליחת קוד כניסה למייל</button></div>
+        <p class="small">אם הכתובת מורשית לניהול, יישלח אליה קוד חד-פעמי בן 6 ספרות, בתוקף ל־10 דקות.</p>
       </div>
-      <div class="actions"><button class="primary" type="button" id="adminLoginBtn" onclick="adminLogin()">כניסה לניהול</button></div>
-      <p class="small">הכניסה מיועדת למורשים בלבד.</p>
+      <div id="otpStep2" class="hidden">
+        <label for="adminCode">הקוד שנשלח אל <b id="otpEmailShow" dir="ltr"></b></label>
+        <input id="adminCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" style="letter-spacing:.45em;font-size:24px;text-align:center;font-weight:800" onkeydown="if(event.key==='Enter')verifyAdminCode()">
+        <div class="actions"><button class="primary" type="button" id="otpVerifyBtn" onclick="verifyAdminCode()">כניסה</button><button class="ghost" type="button" onclick="otpBack()">כתובת אחרת / קוד חדש</button></div>
+        <p class="small">המייל לא הגיע? בדקו בתיקיית הספאם. אפשר לבקש קוד חדש אחרי דקה.</p>
+      </div>
+      <div id="legacyLogin" class="hidden">
+        <div class="reassignAlert">השרת (Google Apps Script) עוד לא עודכן לכניסה בקוד במייל. עד לעדכון אפשר להיכנס עם סיסמת הניהול הקודמת.</div>
+        <label for="adminPass">סיסמת ניהול</label>
+        <input id="adminPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')legacyLogin()">
+        <div class="actions"><button class="primary" type="button" id="adminLoginBtn" onclick="legacyLogin()">כניסה</button><button class="ghost" type="button" onclick="otpBack()">חזרה</button></div>
+      </div>
     </div>
 
     <div id="adminPanel" class="hidden">
       <div class="adminSection">
         <div class="cardHead" style="margin-bottom:8px">
-          <h3 class="sec" style="margin:0">ניהול חדרים</h3>
+          <div><h3 class="sec" style="margin:0">ניהול חדרים</h3><div class="small" id="adminWho"></div></div>
           <div class="actions" style="margin:0">
             <button class="secondary sm" type="button" onclick="renderAdminRooms()">רענון רשימה</button>
             <button class="ghost sm" type="button" onclick="adminLogout()">יציאה מניהול</button>
@@ -460,17 +472,6 @@
         <p id="syncStatus" class="small"></p>
       </div>
 
-      <div class="adminSection">
-        <h3 class="sec">החלפת סיסמת ניהול</h3>
-        <p class="small">הסיסמה מאוחסנת בשרת (Google Apps Script) ולא בקוד. החלפה כאן מעדכנת אותה מיידית לכל המנהלים.</p>
-        <div class="row3">
-          <div><label>סיסמה נוכחית</label><input id="curPass" type="password" autocomplete="off"></div>
-          <div><label>סיסמה חדשה</label><input id="newPass1" type="password" autocomplete="new-password"></div>
-          <div><label>אימות סיסמה חדשה</label><input id="newPass2" type="password" autocomplete="new-password"></div>
-        </div>
-        <div class="actions"><button class="primary" type="button" id="changePassBtn" onclick="changeAdminPassword()">החלף סיסמה</button></div>
-        <p id="changePassMsg" class="small"></p>
-      </div>
     </div>
   </div>
 </div>
@@ -682,7 +683,10 @@ async function api(action, payload={}){
   });
   const reqBody = {action, ...payload};
   const needsAuth = ["upsertRoom","deleteRoom","deleteBooking","clearBookings"];
-  if(needsAuth.includes(action) && reqBody.adminPass === undefined) reqBody.adminPass = ADMIN_PASS;
+  if(needsAuth.includes(action)){
+    if(ADMIN.token && reqBody.adminToken === undefined) reqBody.adminToken = ADMIN.token;
+    if(ADMIN.legacyPass && reqBody.adminPass === undefined) reqBody.adminPass = ADMIN.legacyPass;
+  }
   const request = fetch(url + (url.includes("?") ? "&" : "?") + "_ts=" + Date.now(), {
     method:"POST", mode:"cors", cache:"no-store",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
@@ -873,6 +877,7 @@ async function checkCode(b, code){
 
 /* ---------- flow ---------- */
 function init(){
+  loadAdminSession();
   const apiInput = document.getElementById("apiUrlInput");
   if(apiInput) apiInput.value = apiUrl();
   setBoardToday(true);
@@ -1239,7 +1244,7 @@ async function findExisting(nameArg){
 function chooseExisting(id, action){
   const b = bookings().find(x => x.id === id);
   if(!b) return toast("השיבוץ לא נמצא — נסו לחפש שוב", "err");
-  if(ADMIN_PASS){ state.verifiedCode = ""; return proceedExisting(b, action); }
+  if(isAdmin()){ state.verifiedCode = ""; return proceedExisting(b, action); }
   const hasCode = !!verifierOf(b.id);
   addMsg(hasCode
     ? "להמשך, הזינו את הקוד האישי שקיבלתם בסיום השיבוץ."
@@ -1470,62 +1475,93 @@ function renderBoard(){
     <span class="pill free">${roomsShown.length - busyRooms} חדרים פנויים כל היום</span>`;
 }
 
-/* ---------- Admin ---------- */
+/* ---------- Admin: login with a one-time code sent by email ----------
+   1. requestAdminCode {email}       → the server emails a 6-digit code (only to listed admin emails)
+   2. verifyAdminCode  {email, code} → the server returns a session token (valid 8 hours)
+   3. admin actions send {adminToken}
+   No admin password exists in the page or in GitHub. If the server hasn't been
+   updated yet, the old password login is offered as a temporary fallback. */
+let ADMIN = {token:"", email:"", exp:0, legacyPass:""};
+function loadAdminSession(){
+  try{
+    const s = JSON.parse(store.get("adminSession") || "null");
+    if(s && s.token && s.exp > Date.now()) ADMIN = {token:s.token, email:s.email, exp:s.exp, legacyPass:""};
+    else store.set("adminSession", "");
+  }catch(e){}
+}
+function isAdmin(){ return (!!ADMIN.token && ADMIN.exp > Date.now()) || !!ADMIN.legacyPass; }
+function showAdminPanel(){
+  document.getElementById("adminLogin").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+  document.getElementById("adminWho").textContent = ADMIN.email ? `מחובר/ת כ־${ADMIN.email}` : "מחובר/ת בסיסמה זמנית";
+  renderAdminRooms(); renderAdminBookings();
+}
 function openAdmin(){
   document.getElementById("adminModal").classList.remove("hidden");
   const apiInput = document.getElementById("apiUrlInput");
   if(apiInput) apiInput.value = apiUrl();
-  if(!ADMIN_PASS) document.getElementById("adminUser").focus();
+  if(isAdmin()) showAdminPanel();
+  else { otpBack(); document.getElementById("adminEmail").focus(); }
 }
 function closeAdmin(){ document.getElementById("adminModal").classList.add("hidden"); }
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeAdmin(); });
-let ADMIN_PASS = "";
-async function adminLogin(){
+function otpShow(step){
+  ["otpStep1","otpStep2","legacyLogin"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== step));
+}
+function otpBack(){ otpShow("otpStep1"); document.getElementById("adminCode").value = ""; }
+function isNetworkError(e){ return /Timeout|Failed to fetch|NetworkError|השרת החזיר|לא הוגדרה|תשובה לא תקינה/i.test(String(e && e.message)); }
+async function requestAdminCode(){
+  const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast("נא להזין כתובת מייל תקינה", "err");
+  const btn = document.getElementById("otpSendBtn");
+  btn.disabled = true; btn.textContent = "שולח...";
+  try{
+    await api("requestAdminCode", {email});
+    document.getElementById("otpEmailShow").textContent = email;
+    otpShow("otpStep2");
+    document.getElementById("adminCode").focus();
+    toast("אם הכתובת מורשית — נשלח אליה קוד", "ok");
+  }catch(e){
+    if(isNetworkError(e)) toast("אין חיבור לשרת: " + e.message, "err");
+    else { otpShow("legacyLogin"); document.getElementById("adminPass").focus(); }  // server not updated yet
+  }finally{ btn.disabled = false; btn.textContent = "שליחת קוד כניסה למייל"; }
+}
+async function verifyAdminCode(){
+  const email = document.getElementById("otpEmailShow").textContent;
+  const code = document.getElementById("adminCode").value.replace(/\D/g, "");
+  if(code.length !== 6) return toast("הקוד כולל 6 ספרות", "err");
+  const btn = document.getElementById("otpVerifyBtn");
+  btn.disabled = true; btn.textContent = "בודק...";
+  try{
+    const data = await api("verifyAdminCode", {email, code});
+    ADMIN = {token:data.token, email:data.email || email, exp: Date.now() + (Number(data.expiresIn) || 28800)*1000 - 60000, legacyPass:""};
+    store.set("adminSession", JSON.stringify({token:ADMIN.token, email:ADMIN.email, exp:ADMIN.exp}));
+    document.getElementById("adminCode").value = "";
+    showAdminPanel();
+  }catch(e){
+    toast(e.message || "הקוד שגוי", "err");
+  }finally{ btn.disabled = false; btn.textContent = "כניסה"; }
+}
+async function legacyLogin(){
   const p = document.getElementById("adminPass").value.trim();
   const btn = document.getElementById("adminLoginBtn");
-  if(btn){ btn.disabled = true; btn.textContent = "בודק..."; }
+  btn.disabled = true; btn.textContent = "בודק...";
   try{
     await api("login", {adminPass: p});
-    ADMIN_PASS = p;
-    document.getElementById("adminLogin").classList.add("hidden");
-    document.getElementById("adminPanel").classList.remove("hidden");
-    renderAdminRooms(); renderAdminBookings();
+    ADMIN = {token:"", email:"", exp:0, legacyPass:p};
+    document.getElementById("adminPass").value = "";
+    showAdminPanel();
   }catch(e){
     toast("סיסמה שגויה או אין חיבור לגיליון", "err");
-  }finally{
-    if(btn){ btn.disabled = false; btn.textContent = "כניסה לניהול"; }
-  }
+  }finally{ btn.disabled = false; btn.textContent = "כניסה"; }
 }
 function adminLogout(){
-  ADMIN_PASS = "";
+  if(ADMIN.token){ api("adminLogout", {adminToken: ADMIN.token}).catch(() => {}); }
+  ADMIN = {token:"", email:"", exp:0, legacyPass:""};
+  store.set("adminSession", "");
   document.getElementById("adminLogin").classList.remove("hidden");
   document.getElementById("adminPanel").classList.add("hidden");
-  document.getElementById("adminUser").value = "";
-  document.getElementById("adminPass").value = "";
-}
-async function changeAdminPassword(){
-  const cur = document.getElementById("curPass").value.trim();
-  const p1  = document.getElementById("newPass1").value.trim();
-  const p2  = document.getElementById("newPass2").value.trim();
-  const msg = document.getElementById("changePassMsg");
-  const btn = document.getElementById("changePassBtn");
-  const show = (t, ok) => { msg.textContent = t; msg.style.color = ok ? "#1a7f37" : "#c0392b"; };
-  if(!apiUrl()) return show("לא מוגדר חיבור לגיליון — לא ניתן להחליף סיסמה.", false);
-  if(!cur)            return show("יש להזין את הסיסמה הנוכחית.", false);
-  if(p1.length < 4)   return show("הסיסמה החדשה חייבת להכיל לפחות 4 תווים.", false);
-  if(p1 !== p2)       return show("הסיסמה החדשה ואימותה אינם תואמים.", false);
-  if(p1 === cur)      return show("הסיסמה החדשה זהה לנוכחית.", false);
-  btn.disabled = true; btn.textContent = "מחליף...";
-  try{
-    await api("changePassword", {adminPass: cur, newPass: p1});
-    ADMIN_PASS = p1;
-    ["curPass","newPass1","newPass2"].forEach(id => document.getElementById(id).value = "");
-    show("הסיסמה הוחלפה בהצלחה.", true);
-  }catch(e){
-    show("החלפת הסיסמה נכשלה: " + (e.message || "ודא/י שהסיסמה הנוכחית נכונה ושהשרת עודכן."), false);
-  }finally{
-    btn.disabled = false; btn.textContent = "החלף סיסמה";
-  }
+  otpBack();
 }
 let reassignAlerts = [];
 function clearReassignAlerts(){ reassignAlerts = []; renderAdminRooms(); }
