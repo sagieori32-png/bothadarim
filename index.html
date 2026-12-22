@@ -480,14 +480,14 @@
 
 <script>
 const DEFAULT_ROOMS = [
-  {id:"409א", name:"409 א׳", type:"shared", stations:2, password:"123654 מפתח", active:true},
-  {id:"213", name:"213", type:"single", stations:1, password:"213312 מפתח", active:true},
-  {id:"210", name:"210", type:"single", stations:1, password:"210012 מפתח", active:true},
-  {id:"212", name:"212", type:"single", stations:1, password:"212121 מפתח", active:true},
-  {id:"406", name:"406", type:"shared", stations:2, password:"321456 מפתח", active:true},
-  {id:"513", name:"513", type:"shared", stations:2, password:"1235", active:true},
-  {id:"535", name:"535", type:"single", stations:1, password:"535365 מפתח", active:true},
-  {id:"509א", name:"509 א׳", type:"single", stations:1, password:"509#", active:true}
+  {id:"409א", name:"409 א׳", type:"shared", stations:2, password:"", active:true},
+  {id:"213", name:"213", type:"single", stations:1, password:"", active:true},
+  {id:"210", name:"210", type:"single", stations:1, password:"", active:true},
+  {id:"212", name:"212", type:"single", stations:1, password:"", active:true},
+  {id:"406", name:"406", type:"shared", stations:2, password:"", active:true},
+  {id:"513", name:"513", type:"shared", stations:2, password:"", active:true},
+  {id:"535", name:"535", type:"single", stations:1, password:"", active:true},
+  {id:"509א", name:"509 א׳", type:"single", stations:1, password:"", active:true}
 ];
 
 const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי"];
@@ -583,7 +583,7 @@ function periodClash(a, b){
 }
 
 let state = newState();
-function newState(){ return { form:{name:"", kind:"", semester:"", day:"", date:"", start:"", end:"", roomNeed:""}, options:[], editing:null, verifiedCode:"", lastSearch:"" }; }
+function newState(){ return { form:{name:"", kind:"", semester:"", day:"", date:"", start:"", end:"", roomNeed:""}, options:[], editing:null, verifiedCode:"", verifiedName:"", lastSearch:"" }; }
 
 /* ---------- safe storage ---------- */
 const store = (function(){
@@ -682,11 +682,9 @@ async function api(action, payload={}){
     timer = setTimeout(() => reject(new Error("החיבור לגיליון לא הגיב בזמן (Timeout). בדוק/י חיבור לאינטרנט.")), 15000);
   });
   const reqBody = {action, ...payload};
+  if(ADMIN.token && reqBody.adminToken === undefined) reqBody.adminToken = ADMIN.token;
   const needsAuth = ["upsertRoom","deleteRoom","deleteBooking","clearBookings"];
-  if(needsAuth.includes(action)){
-    if(ADMIN.token && reqBody.adminToken === undefined) reqBody.adminToken = ADMIN.token;
-    if(ADMIN.legacyPass && reqBody.adminPass === undefined) reqBody.adminPass = ADMIN.legacyPass;
-  }
+  if(needsAuth.includes(action) && ADMIN.legacyPass && reqBody.adminPass === undefined) reqBody.adminPass = ADMIN.legacyPass;
   const request = fetch(url + (url.includes("?") ? "&" : "?") + "_ts=" + Date.now(), {
     method:"POST", mode:"cors", cache:"no-store",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
@@ -698,7 +696,10 @@ async function api(action, payload={}){
     let data;
     try{ data = await res.json(); }
     catch{ throw new Error("התקבלה תשובה לא תקינה מהגיליון. ודא/י שה־Web App פרוס כ־Anyone."); }
-    if(!data.ok) throw new Error(data.error || "שגיאה לא ידועה");
+    if(!data.ok){
+      if(data.authRequired && ADMIN.token){ adminLogout(true); toast("החיבור למערכת הניהול פג — יש להיכנס שוב", "err"); }
+      throw new Error(data.error || "שגיאה לא ידועה");
+    }
     return data;
   }finally{ clearTimeout(timer); }
 }
@@ -732,6 +733,7 @@ async function loadRemoteData(){
   try{
     syncMsg("טוען נתונים עדכניים מהגיליון...", "busy");
     const data = await api("getData");
+    SERVER_V2 = data.build === "otp-v2";
     const remoteRooms = (data.rooms || []).map(normalizeRoom).filter(r => r.id);
     saveLocalRooms(remoteRooms.length ? remoteRooms : DEFAULT_ROOMS.map(normalizeRoom));
     const remote = (data.bookings || []).map(b => ({...normalizeBooking(b), syncStatus:"synced"}));
@@ -754,10 +756,13 @@ async function forceRemoteRefresh(){
 }
 async function saveRoomToRemote(room){ if(!apiUrl()) return; await api("upsertRoom", {room}); }
 async function deleteRoomRemote(roomId){ if(!apiUrl()) return; await api("deleteRoom", {roomId}); }
-async function saveBookingToRemote(booking){
-  if(!apiUrl()) return;
-  const {syncStatus, ...clean} = booking;
-  await api("addBooking", {booking: clean});
+let SERVER_V2 = false;   // set from getData: the server enforces codes and admin sessions
+function stripLocal(b){ const {syncStatus, hasCode, ...clean} = b; return clean; }
+async function saveBookingToRemote(booking, code){
+  if(!apiUrl()) return null;
+  const payload = stripLocal(booking);
+  if(code && SERVER_V2) payload.code = code;     // sent once over HTTPS; the server stores only a keyed hash
+  return await api("addBooking", {booking: payload});
 }
 async function deleteBookingRemote(id){ if(!apiUrl()) return; await api("deleteBooking", {id}); }
 async function clearBookingsRemote(){ if(!apiUrl()) return; await api("clearBookings", {}); }
@@ -791,7 +796,7 @@ function whenText(f){
   return `יום ${f.day} · ${f.semester === "שנתי" ? "שנתי" : "סמסטר " + f.semester}`;
 }
 
-function addSuccessMsg(record, chosen, code, edited){
+function addSuccessMsg(record, chosen, code, edited, codeIsNew){
   const once = isOnce(record);
   const el = document.createElement("div");
   el.className = "successCard";
@@ -799,9 +804,9 @@ function addSuccessMsg(record, chosen, code, edited){
   if(code){
     codeHtml = `<div class="codeBox">
       <div>קוד אישי לשינוי או ביטול: <b class="code" dir="ltr">${esc(code)}</b> <button class="ghost sm" type="button" data-copy>העתקה</button></div>
-      <div class="small">${edited ? "הקוד לא השתנה." : "שמרו את הקוד — הוא נדרש כדי לשנות או לבטל את השיבוץ."}</div>
+      <div class="small">${edited && !codeIsNew ? "הקוד לא השתנה." : "שמרו את הקוד — הוא נדרש כדי לשנות או לבטל את השיבוץ."}</div>
     </div>`;
-  } else if(edited && verifierOf(record.id)){
+  } else if(edited && (record.hasCode || verifierOf(record.id))){
     codeHtml = `<div class="small" style="margin-top:8px">הקוד האישי של המורה לא השתנה.</div>`;
   }
   el.innerHTML = `
@@ -811,7 +816,7 @@ function addSuccessMsg(record, chosen, code, edited){
     <div class="entry">${once ? "תאריך" : "סמסטר"}: <b>${once ? esc(fmtDate(onceDate(record.semester))) + " (יום " + esc(record.day) + ")" : esc(record.semester) + ", כל יום " + esc(record.day)}</b></div>
     <div class="entry">שעות: <b>${esc(record.start)}–${esc(record.end)}</b></div>
     <div class="entry">חדר: <b>${esc(chosen.name)}</b></div>
-    <div class="keyInfo">🔑 מידע כניסה: <b>${esc(chosen.password)}</b></div>
+    ${chosen.password ? `<div class="keyInfo">🔑 מידע כניסה לחדר: <b>${esc(chosen.password)}</b></div>` : ""}
     ${codeHtml}
     ${once ? `<div class="actions"><button class="ghost sm" type="button" data-ics>📅 הוספה ליומן</button></div>` : ""}
   `;
@@ -1109,10 +1114,12 @@ function renderOptions(){
 }
 
 /* ---------- booking ----------
-   New booking: generates a personal code.
-   Changing a booking: the new version is saved first, and only then is the old one
-   deleted — if saving fails, the original booking stays as it was. */
+   New server (otp-v2): the personal code is sent once with the booking and the server
+   keeps only a keyed hash of it; changing a booking is a single server action
+   (replaceBooking) that saves the new one and deletes the old one together.
+   Old server: the code fingerprint rides in the booking id, and a change is add → delete. */
 let bookingInProgress = false;
+const pendingCodes = {};   // codes of bookings not yet saved (for "נסה שוב"); never stored on disk
 async function book(i, btnEl){
   if(bookingInProgress) return;
   bookingInProgress = true;
@@ -1131,35 +1138,57 @@ async function book(i, btnEl){
     }
     const f = state.form;
     const editing = state.editing;
-    let code = "", verifier = "";
-    if(editing){ verifier = verifierOf(editing.id); code = state.verifiedCode || ""; }
-    else if(canUseCodes()){ code = genCode(); verifier = await makeVerifier(code); }
+    const v2 = SERVER_V2 && !!apiUrl();
+
+    // personal code
+    let code = "", newCode = "", verifier = "";
+    if(editing){
+      code = state.verifiedCode || "";
+      if(v2 && !editing.hasCode && canUseCodes()) newCode = genCode();      // older booking without a code → issue one now
+      if(!v2 || verifierOf(editing.id)) verifier = verifierOf(editing.id);
+    } else if(canUseCodes()){
+      newCode = genCode();
+      if(!v2) verifier = await makeVerifier(newCode);
+    }
+    const shownCode = newCode || code;
+
     const nowIso = new Date().toISOString();
     const record = {
       id: newId(verifier),
       createdAt: editing ? (editing.createdAt || nowIso) : nowIso,
-      teacherName: f.name,
-      semester: f.semester,
-      day: f.day,
-      start: f.start,
-      end: f.end,
-      roomId: freshRoom.id,
-      roomName: freshRoom.name,
+      teacherName: f.name, semester: f.semester, day: f.day, start: f.start, end: f.end,
+      roomId: freshRoom.id, roomName: freshRoom.name,
       kind: f.kind === "once" ? "once" : "recurring",
       date: f.kind === "once" ? f.date : "",
+      hasCode: !!(newCode || (editing && editing.hasCode) || verifier),
       syncStatus: apiUrl() ? "pending" : "local"
     };
-    const arr = bookings(); arr.push(record);
-    saveLocalBookings(editing && !apiUrl() ? arr.filter(b => b.id !== editing.id) : arr);
-    refreshViews();
+    let roomPassword = freshRoom.password || "";
 
-    userSays(`חדר ${freshRoom.name}`);
-
-    if(apiUrl()){
-      syncMsg(editing ? "מעדכן את השיבוץ ב־Google Sheets..." : "השיבוץ נשמר כעת ב־Google Sheets...", "busy");
+    if(!apiUrl()){
+      const arr = bookings().filter(b => !editing || b.id !== editing.id); arr.push(record); saveLocalBookings(arr);
+    } else if(v2 && editing){
+      syncMsg("מעדכן את השיבוץ...", "busy");
       try{
-        await saveBookingToRemote(record);
+        const data = await api("replaceBooking", {oldId: editing.id, code, teacherName: state.verifiedName || "", booking: {...stripLocal(record), code: newCode || undefined}});
+        roomPassword = data.roomPassword || roomPassword;
+        saveLocalBookings([...bookings().filter(b => b.id !== editing.id), {...record, syncStatus:"synced"}]);
+        syncMsg("השיבוץ עודכן ב־Google Sheets.", "ok");
+      }catch(e){
+        syncMsg("העדכון לא נשמר: " + e.message, "err");
+        addMsg("העדכון לא נשמר, והשיבוץ המקורי נשאר בתוקף. " + e.message);
+        setPanel(`<div class="actions"><button class="primary" type="button" onclick="book(${i}, this)">ניסיון נוסף</button><button class="ghost" type="button" onclick="resetBot()">התחלה מחדש</button></div>`);
+        return;
+      }
+    } else {
+      const arr = bookings(); arr.push(record); saveLocalBookings(arr); refreshViews();
+      syncMsg(editing ? "מעדכן את השיבוץ ב־Google Sheets..." : "השיבוץ נשמר כעת ב־Google Sheets...", "busy");
+      if(newCode) pendingCodes[record.id] = newCode;
+      try{
+        const data = await saveBookingToRemote(record, newCode);
+        if(data && data.roomPassword) roomPassword = data.roomPassword;
         markBookingStatus(record.id, "synced");
+        delete pendingCodes[record.id];
       }catch(e){
         if(editing){
           saveLocalBookings(bookings().filter(b => b.id !== record.id));
@@ -1187,8 +1216,9 @@ async function book(i, btnEl){
       }
     }
 
-    addSuccessMsg(record, freshRoom, code, !!editing);
-    state.editing = null; state.verifiedCode = "";
+    userSays(`חדר ${freshRoom.name}`);
+    addSuccessMsg(record, {...freshRoom, password: roomPassword}, shownCode, !!editing, !!(editing && newCode));
+    state.editing = null; state.verifiedCode = ""; state.verifiedName = "";
     setStep(5);
     setPanel(`<div class="actions">
       <button class="primary" type="button" onclick="resetBot()">שיבוץ נוסף</button>
@@ -1202,14 +1232,15 @@ async function retrySync(id){
   const b = bookings().find(x => x.id === id);
   if(!b) return;
   syncMsg("מנסה לשמור שוב בגיליון...", "busy");
-  try{ await saveBookingToRemote(b); markBookingStatus(id, "synced"); syncMsg("השיבוץ נשמר ב־Google Sheets.", "ok"); }
+  try{ await saveBookingToRemote(b, pendingCodes[id]); delete pendingCodes[id]; markBookingStatus(id, "synced"); syncMsg("השיבוץ נשמר ב־Google Sheets.", "ok"); }
   catch(e){ syncMsg("השמירה נכשלה שוב: " + e.message, "err"); }
   renderBookingsTable();
 }
 
 /* ---------- change / cancel ---------- */
+function bookingHasCode(b){ return SERVER_V2 ? !!b.hasCode : !!verifierOf(b.id); }
 function startChange(){
-  state.editing = null; state.verifiedCode = "";
+  state.editing = null; state.verifiedCode = ""; state.verifiedName = "";
   setStep(0);
   addMsg("כדי לשנות או לבטל שיבוץ, הזינו את השם שבו נרשם השיבוץ.");
   setPanel(`<label for="findName">שם לחיפוש</label><input id="findName" placeholder="שם מלא או חלק ממנו" value="${esc(state.lastSearch || state.form.name)}" onkeydown="if(event.key==='Enter')findExisting()">
@@ -1231,7 +1262,7 @@ async function findExisting(nameArg){
     <div class="pills">
       <span class="pill ${isOnce(b)?"once":"rec"}">${esc(periodLabel(b))}</span>
       <span class="pill">יום ${esc(b.day)}, ${esc(b.start)}–${esc(b.end)}</span>
-      ${verifierOf(b.id) ? `<span class="pill">🔒 מוגן בקוד</span>` : ""}
+      ${bookingHasCode(b) ? `<span class="pill">🔒 מוגן בקוד</span>` : ""}
     </div>
     <div class="small">${esc(b.teacherName)}</div>
     <div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -1244,8 +1275,8 @@ async function findExisting(nameArg){
 function chooseExisting(id, action){
   const b = bookings().find(x => x.id === id);
   if(!b) return toast("השיבוץ לא נמצא — נסו לחפש שוב", "err");
-  if(isAdmin()){ state.verifiedCode = ""; return proceedExisting(b, action); }
-  const hasCode = !!verifierOf(b.id);
+  if(isAdmin()){ state.verifiedCode = ""; state.verifiedName = ""; return proceedExisting(b, action); }
+  const hasCode = bookingHasCode(b);
   addMsg(hasCode
     ? "להמשך, הזינו את הקוד האישי שקיבלתם בסיום השיבוץ."
     : "שיבוץ זה נוצר לפני שנוספו קודים אישיים. לאימות, הקלידו את השם המלא בדיוק כפי שנרשם בשיבוץ.");
@@ -1263,20 +1294,24 @@ async function verifyExisting(id, action){
   if(Date.now() < verifyLockUntil) return toast("יותר מדי ניסיונות. נסו שוב בעוד חצי דקה.", "err");
   const v = document.getElementById("verifyInput").value;
   const btn = document.getElementById("verifyBtn");
-  const hasCode = !!verifierOf(b.id);
-  btn.disabled = true;
-  let ok = false;
+  const hasCode = bookingHasCode(b);
+  const code = hasCode ? normCode(v) : "", name = hasCode ? "" : v;
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "בודק...";
+  let ok = false, err = "";
   try{
-    if(hasCode) ok = await checkCode(b, v);
+    if(SERVER_V2 && apiUrl()){
+      try{ await api("checkBookingCode", {id, code, teacherName: name}); ok = true; }   // verified by the server
+      catch(e){ err = e.message; }
+    } else if(hasCode) ok = await checkCode(b, v);
     else ok = v.trim().replace(/\s+/g," ") === b.teacherName.trim().replace(/\s+/g," ");
-  }finally{ btn.disabled = false; }
+  }finally{ btn.disabled = false; btn.textContent = label; }
   if(!ok){
     verifyFails++;
     if(verifyFails >= 5){ verifyLockUntil = Date.now() + 30000; verifyFails = 0; }
-    return toast(hasCode ? "הקוד שגוי" : "השם אינו תואם בדיוק לשם שבשיבוץ", "err");
+    return toast(err || (hasCode ? "הקוד שגוי" : "השם אינו תואם בדיוק לשם שבשיבוץ"), "err");
   }
   verifyFails = 0;
-  state.verifiedCode = hasCode ? normCode(v) : "";
+  state.verifiedCode = code; state.verifiedName = name;
   proceedExisting(b, action);
 }
 function proceedExisting(b, action){
@@ -1302,16 +1337,19 @@ async function cancelBooking(id){
   if(!b) return;
   if(!confirm(`לבטל את השיבוץ בחדר ${b.roomName} (${periodLabel(b)}, יום ${b.day} ${b.start}–${b.end})?`)) return;
   try{
-    if(apiUrl()) await deleteBookingRemote(id);
+    if(apiUrl()){
+      if(SERVER_V2 && !isAdmin()) await api("cancelBooking", {id, code: state.verifiedCode || "", teacherName: state.verifiedName || ""});
+      else await deleteBookingRemote(id);
+    }
     saveLocalBookings(bookings().filter(x => x.id !== id));
     syncMsg(apiUrl() ? "השיבוץ נמחק מ־Google Sheets." : "השיבוץ נמחק.", "ok");
     if(apiUrl()) await loadRemoteData();
   }catch(e){
     syncMsg("לא ניתן היה למחוק מהגיליון: " + e.message, "err");
-    toast("לא ניתן היה לבטל את השיבוץ. נסו שוב או פנו למנהל/ת.", "err");
+    toast("לא ניתן היה לבטל את השיבוץ: " + e.message, "err");
     return;
   }
-  state.editing = null; state.verifiedCode = "";
+  state.editing = null; state.verifiedCode = ""; state.verifiedName = "";
   refreshViews();
   toast("השיבוץ בוטל", "ok");
   userSays("ביטול השיבוץ");
@@ -1538,6 +1576,7 @@ async function verifyAdminCode(){
     store.set("adminSession", JSON.stringify({token:ADMIN.token, email:ADMIN.email, exp:ADMIN.exp}));
     document.getElementById("adminCode").value = "";
     showAdminPanel();
+    loadRemoteData();
   }catch(e){
     toast(e.message || "הקוד שגוי", "err");
   }finally{ btn.disabled = false; btn.textContent = "כניסה"; }
@@ -1555,10 +1594,12 @@ async function legacyLogin(){
     toast("סיסמה שגויה או אין חיבור לגיליון", "err");
   }finally{ btn.disabled = false; btn.textContent = "כניסה"; }
 }
-function adminLogout(){
-  if(ADMIN.token){ api("adminLogout", {adminToken: ADMIN.token}).catch(() => {}); }
+function adminLogout(expired){
+  const tok = ADMIN.token;
   ADMIN = {token:"", email:"", exp:0, legacyPass:""};
   store.set("adminSession", "");
+  if(tok && !expired) api("adminLogout", {adminToken: tok}).catch(() => {});
+  if(SERVER_V2) saveLocalRooms(rooms().map(r => ({...r, password:""})));   // don't keep key codes after logout
   document.getElementById("adminLogin").classList.remove("hidden");
   document.getElementById("adminPanel").classList.add("hidden");
   otpBack();
@@ -1686,7 +1727,10 @@ async function reassignFromRoom(roomId, opts){
         kind: isOnce(m.booking) ? "once" : "recurring",
         date: onceDate(m.booking.semester) || ""
       };
-      try{ await saveBookingToRemote(newRec); await deleteBookingRemote(m.booking.id); }
+      try{
+        if(SERVER_V2) await api("replaceBooking", {oldId: m.booking.id, booking: newRec});
+        else { await saveBookingToRemote(newRec); await deleteBookingRemote(m.booking.id); }
+      }
       catch(e){ syncMsg("חלק מההעברות לא נשמרו בגיליון: " + e.message, "err"); }
     }
   }
