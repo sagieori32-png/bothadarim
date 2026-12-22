@@ -1561,7 +1561,8 @@ async function requestAdminCode(){
     toast("אם הכתובת מורשית — נשלח אליה קוד", "ok");
   }catch(e){
     if(isNetworkError(e)) toast("אין חיבור לשרת: " + e.message, "err");
-    else { otpShow("legacyLogin"); document.getElementById("adminPass").focus(); }  // server not updated yet
+    else if(/Unknown action/i.test(e.message)){ otpShow("legacyLogin"); document.getElementById("adminPass").focus(); }  // server not updated yet
+    else toast("שגיאה מהשרת: " + e.message, "err");
   }finally{ btn.disabled = false; btn.textContent = "שליחת קוד כניסה למייל"; }
 }
 async function verifyAdminCode(){
